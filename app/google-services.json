@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "882718601678",
+    "firebase_url": "https://aura-36a66-default-rtdb.firebaseio.com",
+    "project_id": "aura-36a66",
+    "storage_bucket": "aura-36a66.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:882718601678:android:321ad392b6984735e23b9f",
+        "android_client_info": {
+          "package_name": "com.rayes.ray"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB4HnpmDSFD5yGV1pnNtuwJN_iSWnESJLE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

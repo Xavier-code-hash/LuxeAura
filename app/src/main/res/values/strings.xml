@@ -1,0 +1,75 @@
+<resources>
+    <string name="app_name">LuxeAura</string>
+    <string name="aura_full_name">LUXEAURA FASHION &amp; JEWELRY</string>
+    <string name="aura_est_kenya">EST. KENYA</string>
+
+    <!-- Introduction Screen -->
+    <string name="intro_title">Discover your fashion style</string>
+    <string name="intro_description">Explore the best collections curated just for you.</string>
+    <string name="intro_begin_journey">DISCOVER NOW</string>
+    <string name="aura_logo_desc">Aura Logo</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Log In</string>
+    <string name="login_email_label">Enter Email</string>
+    <string name="login_password_label">Enter Password</string>
+    <string name="login_button">Log In</string>
+    <string name="login_no_account">Don\'t have an account? Register</string>
+    <string name="login_forgot_password">Forgot Password?</string>
+
+    <!-- Bottom Nav -->
+    <string name="home_title_short">Home</string>
+    <string name="collections_title">Collections</string>
+    <string name="cart_title_short">Cart</string>
+    <string name="wishlist_title">Wishlist</string>
+    <string name="profile_title_short">Profile</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">LUXEAURA LADIES\' FASHION</string>
+    <string name="home_search_placeholder">Search LuxeAura...</string>
+    <string name="home_shop_by_category">✦ SHOP BY CATEGORY</string>
+    <string name="home_trending_now">🔥 Trending Now</string>
+    <string name="home_new_arrivals">✨ New Arrivals</string>
+    <string name="home_see_all">See all →</string>
+    <string name="home_no_items">No items found</string>
+    <string name="home_retry">Retry Fetch</string>
+    <string name="home_searching_online">Fetching live results...</string>
+    <string name="home_results_for">Results for \"%1$s\"</string>
+    <string name="home_hero_collection">COLLECTION</string>
+    <string name="home_hero_elegance">AURA ELEGANCE</string>
+    <string name="home_shop_now">SHOP NOW</string>
+
+    <!-- Cart Screen -->
+    <string name="cart_title">Your Bag</string>
+    <string name="cart_total">Total</string>
+    <string name="cart_checkout">ORDER NOW</string>
+    <string name="cart_empty">Your bag is empty</string>
+    <string name="cart_explore">Explore Collections</string>
+
+    <!-- Checkout Screen -->
+    <string name="checkout_title">Checkout</string>
+    <string name="checkout_delivery_details">DELIVERY DETAILS</string>
+    <string name="checkout_shipping_address">Shipping Address</string>
+    <string name="checkout_city">City / Town</string>
+    <string name="checkout_payment_method">PAYMENT METHOD</string>
+    <string name="checkout_mpesa_number">M-Pesa Number</string>
+    <string name="checkout_mpesa_placeholder">e.g. 0712345678</string>
+    <string name="checkout_order_summary">ORDER SUMMARY</string>
+    <string name="checkout_total_amount">TOTAL AMOUNT</string>
+    <string name="checkout_pay_button">PAY %1$s</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">MY PROFILE</string>
+    <string name="profile_order_history">Order History</string>
+    <string name="profile_wishlist">My Wishlist</string>
+    <string name="profile_shipping_addresses">Shipping Addresses</string>
+    <string name="profile_payment_methods">Payment Methods</string>
+    <string name="profile_settings">Settings</string>
+    <string name="profile_support">Support &amp; FAQ</string>
+    <string name="profile_logout">LOGOUT</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+    <string name="close_search">Close Search</string>
+    <string name="loading">Loading...</string>
+</resources>

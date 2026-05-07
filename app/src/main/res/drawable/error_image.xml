@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200"
+    android:tint="#FF5252">
+    <!-- Background -->
+    <path
+        android:fillColor="#FFEBEE"
+        android:pathData="M0,0h200v200H0z"/>
+    <!-- Broken image icon -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM13,17h-2v-2h2v2zM13,13h-2V7h2v6z"/>
+    <!-- X marks on image -->
+    <path
+        android:fillColor="#FF5252"
+        android:pathData="M60,70l80,80M140,70l-80,80"
+        android:strokeWidth="4"
+        android:strokeColor="#FF5252"/>
+</vector>
