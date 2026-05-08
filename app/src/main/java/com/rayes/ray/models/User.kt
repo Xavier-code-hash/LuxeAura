@@ -8,7 +8,7 @@ class User {
     var email = ""
     var uid = ""
     var preferences: UserPreferences = UserPreferences()
-    var wishlist: Map<String, WishlistItem> = emptyMap() // productId -> WishlistItem
+    var wishlist: Map<String, WishlistItem> = emptyMap() 
     var addresses: Map<String, Address> = emptyMap()
 
     constructor(fullName: String, email: String, uid: String) {
@@ -22,7 +22,7 @@ class User {
 
 data class Address(
     var id: String = "",
-    var label: String = "", // "Home", "Office"
+    var label: String = "", 
     var street: String = "",
     var city: String = "",
     var phone: String = ""

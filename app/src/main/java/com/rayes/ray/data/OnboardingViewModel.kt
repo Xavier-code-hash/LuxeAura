@@ -12,7 +12,7 @@ class OnboardingViewModel : ViewModel() {
     fun savePreferences(preferences: UserPreferences, onComplete: () -> Unit) {
         val uid = auth.currentUser?.uid ?: return
         
-        // Save to Realtime Database
+        
         database.child(uid).child("preferences").setValue(preferences)
             .addOnCompleteListener {
                 onComplete()

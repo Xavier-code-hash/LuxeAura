@@ -23,6 +23,9 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     private val _isSearching = MutableStateFlow(false)
     val isSearching: StateFlow<Boolean> = _isSearching.asStateFlow()
 
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
     val recentSearches: StateFlow<List<SearchHistory>> 
 
     init {
@@ -46,33 +49,36 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
 
     fun onQueryChange(query: String) {
         _searchQuery.value = query
-        if (query.length >= 3) { // Require 3+ chars
-            triggerOnlineSearch(query)
+        if (query.isNotBlank()) {
+            triggerSearchInternal(query)
         } else {
             _searchResults.value = emptyList()
         }
     }
 
-    private val _errorMessage = MutableStateFlow<String?>(null)
-    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
-
-    private fun triggerOnlineSearch(query: String) {
+    private fun triggerSearchInternal(query: String) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            // Local search first
-            _searchResults.value = productRepository.searchProductsSync(query)
-            
-            delay(1500) // Much longer debounce (1.5s) to avoid spamming APIs while typing
             _isSearching.value = true
-            _errorMessage.value = null
-            try {
-                productRepository.searchOnline(query)
-                // Update results after online search
-                _searchResults.value = productRepository.searchProductsSync(query)
-            } catch (e: Exception) {
-                // Silently handle common scraper blocks or network issues
-                println("Search Search Error: ${e.localizedMessage}")
-            } finally {
+            // 1. Show local results immediately
+            _searchResults.value = productRepository.searchProductsSync(query)
+
+            if (query.length >= 3) {
+                // Short debounce before network call
+                delay(500)
+                _errorMessage.value = null
+                try {
+                    // 2. Trigger online fetch
+                    productRepository.searchOnline(query)
+
+                    // 3. Refresh results from local DB after online fetch
+                    _searchResults.value = productRepository.searchProductsSync(query)
+                } catch (e: Exception) {
+                    android.util.Log.e("SearchVM", "Search Error: ${e.localizedMessage}")
+                } finally {
+                    _isSearching.value = false
+                }
+            } else {
                 _isSearching.value = false
             }
         }
@@ -85,7 +91,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     fun onSearchExplicit(query: String) {
         viewModelScope.launch {
             searchRepository.saveSearch(query)
-            triggerOnlineSearch(query)
+            triggerSearchInternal(query)
         }
     }
 

@@ -95,7 +95,7 @@ fun CheckoutScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Order Summary Card
+            
             LuxeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(

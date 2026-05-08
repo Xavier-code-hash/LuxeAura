@@ -25,7 +25,7 @@ import com.rayes.ray.ui.theme.*
 fun OrderHistoryScreen(
     navController: NavHostController
 ) {
-    // Mock orders
+    
     val orders = listOf("ORD-9821", "ORD-7742", "ORD-1029")
 
     Scaffold(

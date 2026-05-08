@@ -21,16 +21,16 @@ data class Product(
     var reviewCount: Int = 0,
     var lastUpdated: Long = 0L,
     
-    // New Advanced Metadata
-    var qualityScore: Int = 100, // 0-100 score based on image quality/relevance
-    var normalizedMaterial: String = "", // e.g., "GOLD", "SILVER", "SILK"
-    var isVerified: Boolean = false, // True if manually curated or high-confidence source
-    var sourceUrl: String = "", // Original source for deep-linking/verification
     
-    // LuxeAura Metadata
-    var occasion: String = "", // e.g., "Wedding", "Gala", "Daily Luxury"
-    var sustainabilityRating: Int = 0, // 0-100 score
-    var videoUrl: String? = null // For high-res video headers
+    var qualityScore: Int = 100, 
+    var normalizedMaterial: String = "", 
+    var isVerified: Boolean = false, 
+    var sourceUrl: String = "", 
+    
+    
+    var occasion: String = "", 
+    var sustainabilityRating: Int = 0, 
+    var videoUrl: String? = null 
 )
 
 @Entity(tableName = "products_fts")
@@ -60,7 +60,7 @@ data class Variation(
     @PrimaryKey
     var id: String = "",
     var productId: String = "",
-    var type: String = "", // "SkinTone" or "Fit"
+    var type: String = "", 
     var value: String = "",
     var imageUrl: String = ""
 )

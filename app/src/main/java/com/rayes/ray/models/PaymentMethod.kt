@@ -11,7 +11,7 @@ enum class PaymentType {
 data class PaymentMethod(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val type: PaymentType = PaymentType.MPESA,
-    val label: String = "", // e.g., "Personal M-Pesa", "Business Card"
-    val detail: String = "", // e.g., "0712***789" or "**** 1234"
+    val label: String = "", 
+    val detail: String = "", 
     val isDefault: Boolean = false
 )

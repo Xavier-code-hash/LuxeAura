@@ -53,15 +53,31 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
     val scrollState = rememberScrollState()
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LuxeBackground)
     ) {
-        // Subtle Background Image
+        
         Image(
             painter = painterResource(id = R.drawable.background1),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            alpha = 0.1f
+            alpha = 0.5f
+        )
+
+        // Dark gradient overlay for better text readability
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.3f),
+                            Color.Black.copy(alpha = 0.7f)
+                        )
+                    )
+                )
         )
         
         Column(
@@ -73,7 +89,7 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
         ) {
             Spacer(modifier = Modifier.height(100.dp))
             
-            // Minimalist Brand Identity
+            
             Text(
                 text = "LUXE AURA",
                 style = Typography.displayLarge.copy(
@@ -115,7 +131,7 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Professional Input Fields
+            
             LuxeInputField(
                 value = email,
                 onValueChange = { email = it },
@@ -137,7 +153,7 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
             )
 
-            // Minimalist Forgot Password
+            
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 Text(
                     text = "Forgot Password?",
@@ -151,7 +167,7 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // High-End CTA
+            
             LuxeGoldButton(
                 onClick = { authViewModel.login(context, navController, email, password) },
                 modifier = Modifier
@@ -163,7 +179,7 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            // Professional Divider
+            
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -180,7 +196,7 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Tertiary Action
+            
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,

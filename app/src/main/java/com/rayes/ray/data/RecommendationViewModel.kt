@@ -19,13 +19,13 @@ class RecommendationViewModel : ViewModel() {
         val uid = auth.currentUser?.uid ?: return
         
         viewModelScope.launch {
-            // Logic: Get user preferences, views, and wishlist from RTD
-            // Then find products that match those tags/categories.
+            
+            
             
             val prefsRef = database.child("users").child(uid).child("preferences")
             val wishlistRef = database.child("users").child(uid).child("wishlist")
             
-            // For now, simple recommendation based on style preference
+            
             prefsRef.child("style").get().addOnSuccessListener { snapshot ->
                 val preferredStyle = snapshot.getValue(String::class.java) ?: "minimal"
                 

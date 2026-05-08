@@ -85,7 +85,7 @@ fun Introduction(navController: NavHostController) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Bottom
             ) {
-                // Progress Indicator
+                
                 Row(
                     Modifier
                         .padding(bottom = 32.dp)
@@ -163,7 +163,7 @@ fun OnboardingScreen(page: OnboardingPage) {
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
                 .fillMaxWidth(0.85f)
-                .weight(1f), // Allow the image to take available space
+                .weight(1f), 
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             colors = CardDefaults.cardColors(containerColor = Color.Transparent)
         ) {
@@ -171,7 +171,7 @@ fun OnboardingScreen(page: OnboardingPage) {
                 painter = painterResource(id = page.imageRes),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit // Show entire image content
+                contentScale = ContentScale.Fit 
             )
         }
 

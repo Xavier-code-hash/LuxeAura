@@ -26,7 +26,7 @@ class PaymentViewModel(application: Application) : AndroidViewModel(application)
     sealed class PaymentStatus {
         object Idle : PaymentStatus()
         object Loading : PaymentStatus()
-        object PushSent : PaymentStatus() // Renamed from Success to reflect reality
+        object PushSent : PaymentStatus()
         data class Error(val message: String) : PaymentStatus()
     }
 
@@ -55,15 +55,11 @@ class PaymentViewModel(application: Application) : AndroidViewModel(application)
         _paymentStatus.value = PaymentStatus.Idle
     }
 
-    /**
-     * Trigger an M-Pesa STK Push and save order on success.
-     */
     fun triggerMpesaPush(phoneNumber: String, amount: Double, cartItems: List<CartItem> = emptyList()) {
         viewModelScope.launch {
             _paymentStatus.value = PaymentStatus.Loading
             val uid = auth.currentUser?.uid ?: "anonymous"
 
-            // Ensure phone number is in international format (254...)
             val formattedPhone = normalizePhoneNumber(phoneNumber)
 
             val result = MpesaService.triggerStkPush(
@@ -102,13 +98,11 @@ class PaymentViewModel(application: Application) : AndroidViewModel(application)
             userId = uid,
             phoneNumber = phone,
             totalAmount = amount,
-            status = "Pending", // Initially Pending until callback confirms payment
+            status = "Pending",
             items = items
         )
         
-        // Save globally
         rtd.child("orders").child(orderId).setValue(order)
-        // Save to user's history
         rtd.child("users").child(uid).child("orders").child(orderId).setValue(true)
         
         AnalyticsHelper.logPurchase(orderId, amount)

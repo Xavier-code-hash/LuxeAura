@@ -30,7 +30,7 @@ val Inter = FontFamily(
     Font(googleFont = GoogleFont("Inter"), fontProvider = provider, weight = FontWeight.Bold)
 )
 
-// Set of Material typography styles to start with
+
 val Typography = Typography(
     displayLarge = TextStyle(
         fontFamily = PlayfairDisplay,

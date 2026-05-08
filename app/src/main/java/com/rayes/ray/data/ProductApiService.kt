@@ -5,50 +5,45 @@ import com.rayes.ray.data.api.AmazonApiService
 import com.rayes.ray.data.api.ApiClient
 import com.rayes.ray.utils.ProductUtils
 
-/**
- * Modern Fashion Discovery Service powered by Amazon API.
- * Optimized for women's fashion and jewelry.
- */
+
 object ProductApiService {
 
     private val amazonApi = ApiClient.amazonRetrofit.create(AmazonApiService::class.java)
 
-    /**
-     * Search products live using Amazon API.
-     */
+    
     suspend fun searchProductsOnline(query: String): List<Product> {
         return try {
-            // Enhanced query for strictly female products
-            val focusedQuery = when {
-                query.lowercase().contains("women") -> "$query product only still life"
-                query.lowercase().contains("jewelry") -> "women's jewelry $query product only still life"
-                else -> "women's $query fashion product only still life"
+            
+            val focusedQuery = if (query.lowercase().contains("women")) {
+                query
+            } else {
+                "women's $query fashion"
             }
             
             val response = amazonApi.searchProducts(focusedQuery)
             if (response.isSuccessful) {
-                val apiProducts = response.body()?.result ?: emptyList()
+                val apiProducts = response.body()?.data?.products ?: emptyList()
                 val mappedResults = apiProducts.mapNotNull { amz ->
-                    if (ProductUtils.isLikelyMale(amz.title)) return@mapNotNull null
+                    if (ProductUtils.isLikelyMale(amz.product_title)) return@mapNotNull null
                     
-                    val priceStr = amz.price?.replace("$", "")?.replace(",", "")?.trim()
+                    val priceStr = amz.product_price?.replace("$", "")?.replace(",", "")?.trim()
                     val usdPrice = priceStr?.toDoubleOrNull() ?: 0.0
-                    val category = ProductUtils.detectCategory(amz.title)
+                    val category = ProductUtils.detectCategory(amz.product_title)
                     val finalPrice = ProductUtils.calculateKenyanPrice(usdPrice, category)
                     
                     Product(
-                        id = "amz_${amz.ASIN}",
-                        name = amz.title,
+                        id = "amz_${amz.asin}",
+                        name = amz.product_title,
                         category = category,
                         price = finalPrice,
                         material = "Imported",
-                        description = "Amazon Fashion: ${amz.title}",
-                        mainImageUrl = amz.imageUrl ?: "",
-                        rating = amz.rating?.toDoubleOrNull() ?: (4.0 + Math.random()),
-                        reviewCount = amz.totalReviews?.toIntOrNull() ?: (50..1200).random(),
+                        description = "Amazon Fashion: ${amz.product_title}",
+                        mainImageUrl = amz.product_photo ?: "",
+                        rating = amz.product_star_rating?.toDoubleOrNull() ?: (4.0 + Math.random()),
+                        reviewCount = amz.product_num_ratings ?: (50..1200).random(),
                         lastUpdated = System.currentTimeMillis(),
                         isVerified = false,
-                        sourceUrl = amz.detailPageURL ?: ""
+                        sourceUrl = amz.product_url ?: ""
                     )
                 }.filter { it.mainImageUrl.isNotBlank() }
                 
@@ -58,7 +53,7 @@ object ProductApiService {
                 }
             }
             
-            // Fallback to scraper if API returns nothing or fails
+            
             android.util.Log.w("ProductApi", "Amazon API returned no results, falling back to scraper")
             ProductScraperService.scrapeProducts(query)
             
@@ -68,10 +63,7 @@ object ProductApiService {
         }
     }
 
-    /**
-     * Fetch initial products for the discovery screen.
-     * Randomly picks from top feminine categories to keep the feed fresh.
-     */
+    
     suspend fun fetchFemaleProducts(): List<Product> {
         val categories = listOf(
             "designer jewelry",

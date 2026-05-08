@@ -10,7 +10,7 @@ data class Order(
     val userId: String = "",
     val phoneNumber: String = "",
     val totalAmount: Double = 0.0,
-    val status: String = "Pending", // Pending, Paid, Shipped, Delivered, Cancelled
+    val status: String = "Pending", 
     val timestamp: Long = System.currentTimeMillis(),
     val items: List<CartItem> = emptyList()
 )

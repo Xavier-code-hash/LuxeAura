@@ -39,7 +39,7 @@ android {
         buildConfigField("String", "MPESA_CALLBACK_URL", "\"https://sandbox.safaricom.co.ke/mpesa/callback\"")
         buildConfigField("String", "MPESA_BUSINESS_SHORT_CODE", "\"174379\"")
         
-        buildConfigField("String", "AMAZON_BASE_URL", "\"https://amazon-price1.p.rapidapi.com/\"")
+        buildConfigField("String", "AMAZON_BASE_URL", "\"https://real-time-amazon-data.p.rapidapi.com/\"")
         buildConfigField("String", "MPESA_BASE_URL", "\"https://sandbox.safaricom.co.ke/\"")
     }
 

@@ -26,7 +26,7 @@ class OrderTrackingViewModel : ViewModel() {
                 }
 
                 override fun onCancelled(error: DatabaseError) {
-                    // Handle error
+                    
                 }
             })
     }

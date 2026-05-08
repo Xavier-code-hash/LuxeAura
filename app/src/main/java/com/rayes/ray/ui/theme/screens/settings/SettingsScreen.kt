@@ -44,7 +44,7 @@ fun SettingsScreen(navController: NavHostController) {
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
-            SettingsOption(Icons.Default.Notifications, "Notifications", onClick = { /* TODO */ })
+            SettingsOption(Icons.Default.Notifications, "Notifications", onClick = {  })
             SettingsOption(Icons.Default.HelpOutline, "Help Center", onClick = { navController.navigate(Routes_Help) })
             SettingsOption(Icons.Default.Info, "About", onClick = { navController.navigate(Routes_About) })
             SettingsOption(Icons.Default.Description, "Terms of Service", onClick = { navController.navigate(Routes_Terms) })

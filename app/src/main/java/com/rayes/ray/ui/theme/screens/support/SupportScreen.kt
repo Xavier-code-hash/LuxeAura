@@ -77,9 +77,9 @@ fun SupportScreen(navController: NavHostController) {
             )
             Spacer(modifier = Modifier.height(12.dp))
 
-            ContactItem(Icons.Default.Email, "Email") { /* TODO */ }
-            ContactItem(Icons.Default.Phone, "Phone") { /* TODO */ }
-            ContactItem(Icons.Default.Chat, "Live Chat") { /* TODO */ }
+            ContactItem(Icons.Default.Email, "Email") {  }
+            ContactItem(Icons.Default.Phone, "Phone") {  }
+            ContactItem(Icons.Default.Chat, "Live Chat") {  }
         }
     }
 }

@@ -5,7 +5,7 @@ object ProductUtils {
     fun isLikelyMale(text: String): Boolean {
         val lowerText = text.lowercase()
         
-        // 1. Explicit Male Terms (Strict)
+        
         val maleTerms = listOf(
             "men's", "mens ", " male ", " boy ", "boys ", "gentlemen", "unisex", 
             "man's", "guy", "groom", "beard", "razor", "father", "dad", "husband",
@@ -13,11 +13,11 @@ object ProductUtils {
         )
         if (maleTerms.any { lowerText.contains(it) }) return true
 
-        // 2. Exception: Some terms might look male but are female (e.g., "Boyfriend Jean")
+        
         val femaleExceptions = listOf("boyfriend", "mom", "lady", "girl", "her", "female", "women", "wife", "mother", "miss", "mrs", "ms")
         if (femaleExceptions.any { lowerText.contains(it) }) return false
 
-        // 3. Heuristic: If it doesn't contain a female term AND contains neutral items that are often male-only in generic scrapes
+        
         val femaleTerms = listOf(
             "women", "lady", "girl", "female", "miss", "mrs", "ms", "her", "she", 
             "dress", "skirt", "bra", "lingerie", "heels", "makeup", "purse", "bag", 
@@ -26,7 +26,7 @@ object ProductUtils {
         )
         val isExplicitlyFemale = femaleTerms.any { lowerText.contains(it) }
         
-        // If not explicitly female, and contains generic "men-skewed" items
+        
         val neutralButSkewed = listOf("tie", "wallet", "boxer", "brief", "toolbox", "shaving", "cufflink", "beard", "aftershave")
         if (!isExplicitlyFemale && neutralButSkewed.any { lowerText.contains(it) }) return true
 
@@ -45,29 +45,24 @@ object ProductUtils {
         }
     }
 
-    /**
-     * Calculates the real Kenyan market price for imported luxury goods.
-     * Based on 2024-2025 Nairobi benchmarks (Duty + VAT + Logistics).
-     */
+    
     fun calculateKenyanPrice(usdPrice: Double, category: String): Double {
         if (usdPrice <= 0) return 0.0
-        val exchangeRate = 132.0 // Accurate KES/USD 2025 avg
+        val exchangeRate = 132.0 
         val baseKes = usdPrice * exchangeRate
         
-        // Multipliers based on real import markups in Kenya
+        
         val markup = when (category) {
-            "Jewelry" -> 1.75 // Gold/Diamonds are heavily taxed
-            "Bags" -> 1.65    // High luxury tax/shipping weight
-            "Watches" -> 1.70 // High duty/security shipping
+            "Jewelry" -> 1.75 
+            "Bags" -> 1.65    
+            "Watches" -> 1.70 
             "Shoes" -> 1.55
-            else -> 1.50      // Clothing
+            else -> 1.50      
         }
         return formatToKenyanMarket(baseKes * markup)
     }
 
-    /**
-     * Normalizes an existing KES price to look "Customer Friendly" in the local market.
-     */
+    
     fun normalizePrice(kesPrice: Double): Double {
         return formatToKenyanMarket(kesPrice)
     }

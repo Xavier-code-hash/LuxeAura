@@ -62,7 +62,7 @@ fun Splash(navController: NavHostController, authViewModel: AuthViewModel = view
         ) {
             Text(
                 text = "LUXE AURA",
-                color = Color(0xFFFAF9F6), // Ivory
+                color = Color(0xFFFAF9F6), 
                 style = Typography.displayLarge,
                 fontSize = 48.sp,
                 letterSpacing = 12.sp,
@@ -74,7 +74,7 @@ fun Splash(navController: NavHostController, authViewModel: AuthViewModel = view
             
             Text(
                 text = "THE ART OF ADORNMENT",
-                color = Color(0xFFFAF9F6).copy(alpha = 0.8f), // Soft Ivory
+                color = Color(0xFFFAF9F6).copy(alpha = 0.8f), 
                 style = Typography.labelSmall,
                 letterSpacing = 4.sp,
                 modifier = Modifier.alpha(alphaAnim)

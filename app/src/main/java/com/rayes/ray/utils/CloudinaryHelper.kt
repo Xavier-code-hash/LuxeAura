@@ -13,13 +13,11 @@ object CloudinaryHelper {
         try {
             MediaManager.init(context, config)
         } catch (e: Exception) {
-            // Already initialized
+            
         }
     }
 
-    /**
-     * Generates a transformed URL for thumbnails.
-     */
+    
     fun getThumbnailUrl(publicId: String): String {
         return MediaManager.get().url().transformation(
             com.cloudinary.Transformation<com.cloudinary.Transformation<*>>()
@@ -27,9 +25,7 @@ object CloudinaryHelper {
         ).generate(publicId)
     }
 
-    /**
-     * Generates a transformed URL for detail pages.
-     */
+    
     fun getMediumUrl(publicId: String): String {
         return MediaManager.get().url().transformation(
             com.cloudinary.Transformation<com.cloudinary.Transformation<*>>()
@@ -37,9 +33,7 @@ object CloudinaryHelper {
         ).generate(publicId)
     }
 
-    /**
-     * Generates a high-res URL for full-screen view.
-     */
+    
     fun getHighResUrl(publicId: String): String {
         return MediaManager.get().url().transformation(
             com.cloudinary.Transformation<com.cloudinary.Transformation<*>>()

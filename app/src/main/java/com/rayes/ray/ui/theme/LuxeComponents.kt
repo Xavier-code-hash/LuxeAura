@@ -36,12 +36,12 @@ fun LuxeButton(
     containerColor: Color = LuxePrimaryCTA,
     contentColor: Color = Color.White,
     text: String,
-    shape: Shape = RoundedCornerShape(32.dp), // Updated to match professional redesign
+    shape: Shape = RoundedCornerShape(32.dp), 
     enabled: Boolean = true
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(56.dp), // Increased for luxury feel
+        modifier = modifier.height(56.dp), 
         shape = shape,
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
@@ -51,7 +51,7 @@ fun LuxeButton(
             disabledContentColor = LuxeSecondaryText
         ),
         contentPadding = PaddingValues(horizontal = 24.dp),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp) // Flat design is more modern
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp) 
     ) {
         Text(
             text = text.uppercase(),
@@ -68,7 +68,7 @@ fun LuxeGoldButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     text: String,
-    shape: Shape = RoundedCornerShape(32.dp), // Standardized to professional pill style
+    shape: Shape = RoundedCornerShape(32.dp), 
     enabled: Boolean = true
 ) {
     LuxeButton(
@@ -145,9 +145,13 @@ fun LuxeInputField(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = LuxePrimaryCTA,
                 unfocusedBorderColor = LuxeDivider,
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                cursorColor = LuxePrimaryCTA
+                focusedContainerColor = LuxeSurface,
+                unfocusedContainerColor = LuxeSurface,
+                cursorColor = LuxePrimaryCTA,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                focusedLabelColor = LuxePrimaryCTA,
+                unfocusedLabelColor = LuxeSecondaryText
             ),
             keyboardOptions = keyboardOptions,
             singleLine = true,

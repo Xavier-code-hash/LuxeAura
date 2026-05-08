@@ -38,7 +38,7 @@ enum class SortOrder {
     PRICE_HIGH_TO_LOW
 }
 
-/** Default feminine-focused categories always shown in the nav bar */
+
 val DEFAULT_CATEGORIES = listOf("Clothing", "Jewelry", "Bags", "Shoes", "Accessories")
 
 class ProductViewModel(application: Application) : AndroidViewModel(application) {
@@ -71,7 +71,7 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         val variationDao = db.variationDao()
         repository = ProductRepository(application, productDao, variationDao)
 
-        // Load cached products — the repository handles seeding/background refresh on its own
+        
         loadCachedProducts()
     }
 
@@ -90,10 +90,10 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         _filterState,
         repository.allProducts
     ) { filter, allProducts ->
-        // Apply filters on the full product list
+        
         var filtered = allProducts
 
-        // Search query filter (Multi-word "AND" logic)
+        
         if (filter.searchQuery.isNotEmpty()) {
             val keywords = filter.searchQuery.lowercase().split("\\s+".toRegex()).filter { it.isNotBlank() }
             filtered = filtered.filter { product ->
@@ -102,32 +102,32 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
             }
         }
 
-        // Category filter
+        
         if (filter.selectedCategory != null) {
             filtered = filtered.filter { it.category.equals(filter.selectedCategory, ignoreCase = true) }
         }
 
-        // Material filter
+        
         if (filter.selectedMaterial != null) {
             filtered = filtered.filter { it.material.contains(filter.selectedMaterial, ignoreCase = true) }
         }
 
-        // Occasion filter
+        
         if (filter.selectedOccasion != null) {
             filtered = filtered.filter { it.occasion.equals(filter.selectedOccasion, ignoreCase = true) }
         }
 
-        // Sustainability filter
+        
         if (filter.minSustainability > 0) {
             filtered = filtered.filter { it.sustainabilityRating >= filter.minSustainability }
         }
 
-        // Price range filter
+        
         filtered = filtered.filter { product ->
             product.price >= filter.minPrice && product.price <= filter.maxPrice
         }
 
-        // Sort
+        
         when (filter.sortOrder) {
             SortOrder.NEWEST -> filtered
             SortOrder.PRICE_LOW_TO_HIGH -> filtered.sortedBy { it.price }
@@ -139,7 +139,7 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         initialValue = emptyList()
     )
 
-    // Trending products - first 10 from Room
+    
     val trendingProducts: StateFlow<List<Product>> = repository.allProducts.map { list ->
         list.shuffled().take(10)
     }.stateIn(
@@ -218,7 +218,7 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
                 _filterState.value.maxPrice < Double.MAX_VALUE
         )
 
-        // Trigger debounced online search
+        
         if (newQuery.length >= 3) {
             triggerOnlineSearch(newQuery)
         }
@@ -228,12 +228,12 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
     private fun triggerOnlineSearch(query: String) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            delay(800) // Debounce for 800ms
+            delay(800) 
             _isSearchingOnline.value = true
             val didScrape = repository.searchOnline(query)
-            // Show the indicator briefly even if cached, so user knows system is working
+            
             if (didScrape) {
-                delay(1500) // Let the indicator show for a moment
+                delay(1500) 
             }
             _isSearchingOnline.value = false
         }
@@ -247,7 +247,7 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         val dbCategories = products.map { it.category }
             .distinct()
             .filter { it.isNotBlank() }
-        // Merge default categories with database ones, keeping defaults first
+        
         val mergedCategories = (DEFAULT_CATEGORIES + dbCategories).distinct()
         _availableCategories.value = mergedCategories
 

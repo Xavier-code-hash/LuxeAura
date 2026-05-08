@@ -70,13 +70,13 @@ fun ProductDetail(
             val isWishlisted by wishlistViewModel.isWishlisted(currentProduct.id).collectAsState(initial = false)
             
             Box(modifier = Modifier.fillMaxSize()) {
-                // Background Layer (Images)
+                
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    // Full screen vertical slider simulation
+                    
                     Box(modifier = Modifier.fillMaxWidth().height(650.dp)) {
                         AsyncImage(
                             model = currentProduct.mainImageUrl,
@@ -85,7 +85,7 @@ fun ProductDetail(
                             contentScale = ContentScale.Crop
                         )
                         
-                        // Top gradient for status bar visibility
+                        
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -98,7 +98,7 @@ fun ProductDetail(
                         )
                     }
 
-                    // Content Layer
+                    
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -146,16 +146,16 @@ fun ProductDetail(
 
                         Spacer(modifier = Modifier.height(40.dp))
 
-                        // Curated Specifications
+                        
                         DetailRow("MATERIAL", (currentProduct.material ?: "Other").uppercase())
                         DetailRow("OCCASION", (currentProduct.occasion ?: "Daily Luxury").uppercase())
                         DetailRow("SUSTAINABILITY", "${currentProduct.sustainabilityRating ?: 0}% CERTIFIED")
 
-                        Spacer(modifier = Modifier.height(140.dp)) // Increased padding for floating action
+                        Spacer(modifier = Modifier.height(140.dp)) 
                     }
                 }
 
-                // Header Overlay (Back & Wishlist)
+                
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -187,7 +187,7 @@ fun ProductDetail(
                     }
                 }
 
-                // Floating "Add to Bag" Action
+                
                 Surface(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)

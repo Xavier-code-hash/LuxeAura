@@ -50,15 +50,31 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
     val scrollState = rememberScrollState()
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LuxeBackground)
     ) {
-        // Subtle Background Image
+        
         Image(
             painter = painterResource(id = R.drawable.background1),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            alpha = 0.1f
+            alpha = 0.5f
+        )
+
+        // Dark gradient overlay for better text readability
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.3f),
+                            Color.Black.copy(alpha = 0.7f)
+                        )
+                    )
+                )
         )
 
         Column(
@@ -70,7 +86,7 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
         ) {
             Spacer(modifier = Modifier.height(80.dp))
             
-            // Minimalist Brand Identity
+            
             Text(
                 text = "LUXE AURA",
                 style = Typography.displayLarge.copy(
@@ -112,7 +128,7 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            // Professional Input Fields
+            
             LuxeInputField(
                 value = fullName,
                 onValueChange = { fullName = it },
@@ -159,7 +175,7 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // High-End CTA
+            
             LuxeGoldButton(
                 onClick = {
                     authViewModel.signup(context, navController, fullName, email, password, confirmPassword)
@@ -173,7 +189,7 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            // Tertiary Action
+            
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,

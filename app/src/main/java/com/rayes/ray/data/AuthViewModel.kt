@@ -22,7 +22,7 @@ class AuthViewModel : ViewModel() {
     val userData: StateFlow<User?> = _userData.asStateFlow()
 
     init {
-        // Fetch user data if already logged in
+        
         if (isLoggedin()) {
             fetchUserData(mAuth.currentUser!!.uid)
         }
@@ -43,13 +43,13 @@ class AuthViewModel : ViewModel() {
                 val uid = mAuth.currentUser!!.uid
                 val user = User(fullName, email, uid)
                 
-                // Store in RTD as requested
+                
                 rtd.child(uid).setValue(user)
                     .addOnCompleteListener { rtdTask ->
                         if (rtdTask.isSuccessful) {
                             _userData.value = user
                             Toast.makeText(context, "Account created successfully", Toast.LENGTH_SHORT).show()
-                            // Go to Style Quiz after signup
+                            
                             navController.navigate(Routes_StyleQuiz) {
                                 popUpTo(0) { inclusive = true }
                             }
@@ -91,7 +91,7 @@ class AuthViewModel : ViewModel() {
             }
 
             override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
-                // Handle error
+                
             }
         })
     }

@@ -5,11 +5,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 
-/**
- * Retrofit interfaces for the Safaricom Daraja API (M-Pesa).
- *
- * Documentation: https://developer.safaricom.co.ke/APIs
- */
+
 
 interface MpesaAuthService {
     @GET("oauth/v1/generate?grant_type=client_credentials")
@@ -26,7 +22,7 @@ interface MpesaStkPushService {
     ): StkPushResponse
 }
 
-// ── Request / Response Data Classes ──
+
 
 data class MpesaTokenResponse(
     val access_token: String?,

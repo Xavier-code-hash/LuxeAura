@@ -170,7 +170,7 @@ fun ForgotPasswordScreen(navController: NavHostController) {
                 }
             }
 
-            // Ensure content isn't clipped at bottom
+            
             Spacer(modifier = Modifier.height(48.dp))
         }
     }

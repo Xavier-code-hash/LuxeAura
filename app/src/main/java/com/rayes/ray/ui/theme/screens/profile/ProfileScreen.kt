@@ -62,7 +62,7 @@ fun ProfileScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
-            // User Header
+            
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -100,7 +100,7 @@ fun ProfileScreen(
                 }
             }
 
-            // Sections
+            
             ProfileSectionHeader("MY STYLE")
             ProfileOptionItem(icon = Icons.Default.AutoAwesome, title = "Style Quiz Results", onClick = { navController.navigate(Routes_StyleQuiz) })
             ProfileOptionItem(icon = Icons.Default.FavoriteBorder, title = "Wishlist", onClick = { navController.navigate(Routes_Wishlist) })
@@ -119,20 +119,39 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Logout
-            Text(
-                text = "LOGOUT",
-                style = Typography.labelMedium,
-                color = Color.Red.copy(alpha = 0.7f),
-                letterSpacing = 2.sp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { authViewModel.logout(navController) }
-                    .padding(24.dp),
-                textAlign = TextAlign.Center
-            )
             
-            Spacer(modifier = Modifier.height(40.dp))
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .fillMaxWidth()
+            ) {
+                OutlinedButton(
+                    onClick = { authViewModel.logout(navController) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.Red.copy(alpha = 0.5f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color.Red.copy(alpha = 0.8f)
+                    )
+                ) {
+                    Icon(
+                        Icons.Default.Logout,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "LOGOUT",
+                        style = Typography.labelMedium,
+                        letterSpacing = 2.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(60.dp))
         }
     }
 }

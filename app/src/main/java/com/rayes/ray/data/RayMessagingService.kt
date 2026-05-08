@@ -28,7 +28,7 @@ class RayMessagingService : FirebaseMessagingService() {
 
         val channelId = "order_updates"
         val notificationBuilder = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(R.drawable.ic_launcher_foreground) // Placeholder
+            .setSmallIcon(R.drawable.ic_launcher_foreground) 
             .setContentTitle(title)
             .setContentText(messageBody)
             .setAutoCancel(true)

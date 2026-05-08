@@ -44,7 +44,7 @@ fun AppNavigation(
         navController = navController,
         startDestination = startDestination
     ) {
-        // Auth Flow
+        
         composable(Routes_Splash) { Splash(navController) }
         composable(Routes_LogIn) { LogIn(navController) }
         composable(Routes_Register) { Register(navController) }
@@ -52,14 +52,14 @@ fun AppNavigation(
         composable(Routes_ForgotPassword) { ForgotPasswordScreen(navController) }
         composable(Routes_StyleQuiz) { StyleQuizScreen(navController) }
 
-        // Tab Destinations (with saveState/restoreState navigation)
+        
         composable(Routes_Home) { Home(navController) }
         composable(Routes_Search) { SearchScreen(navController) }
         composable(Routes_Wishlist) { WishlistScreen(navController) }
         composable(Routes_Cart) { CartScreen(navController) }
         composable(Routes_Profile) { ProfileScreen(navController) }
 
-        // Product Flow
+        
         composable(
             route = "$Routes_ProductDetails/{productId}",
             arguments = listOf(navArgument("productId") { type = NavType.StringType })
@@ -76,7 +76,7 @@ fun AppNavigation(
             ProductListScreen(navController, category)
         }
 
-        // Checkout & Payment Flow
+        
         composable(Routes_Checkout) { CheckoutScreen(navController) }
         composable(Routes_MpesaPush) { MpesaPushScreen(navController) }
         composable(
@@ -99,7 +99,7 @@ fun AppNavigation(
             OrderConfirmationScreen(navController, orderId)
         }
 
-        // Orders Flow
+        
         composable(Routes_Orders) { OrderHistoryScreen(navController) }
         composable(
             route = "$Routes_OrderDetails/{orderId}",
@@ -109,16 +109,16 @@ fun AppNavigation(
             OrderDetailsScreen(navController, orderId)
         }
 
-        // Profile Sub-screens
+        
         composable(Routes_ShippingAddress) { ShippingAddressScreen(navController) }
         composable(Routes_PaymentMethods) { PaymentMethodsScreen(navController) }
 
-        // Settings & More
+        
         composable(Routes_Settings) { SettingsScreen(navController) }
         composable(Routes_Support) { SupportScreen(navController) }
         composable(Routes_About) { AboutScreen(navController) }
         
-        // Legal & Support Placeholders (To prevent crashes)
+        
         composable(Routes_FAQ) { SupportScreen(navController) }
         composable(Routes_Terms) { AboutScreen(navController) }
         composable(Routes_Privacy) { AboutScreen(navController) }

@@ -13,11 +13,7 @@ import com.rayes.ray.models.Variation
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Hybrid Repository:
- * - Returns cached Room data instantly (single source of truth via Flow)
- * - Triggers background refresh from Firebase Realtime Database
- */
+
 class ProductRepository(
     private val context: android.content.Context,
     private val productDao: ProductDao,
@@ -28,17 +24,15 @@ class ProductRepository(
     private val productsRef = rtd.child("products")
     private val variationsRef = rtd.child("variations")
 
-    // How long before cached product data is considered stale (6 hours)
+    
     private val STALE_THRESHOLD_MS = 6 * 60 * 60 * 1000L
-    // Minimum number of cached products to show before forcing a fresh scrape
+    
     private val MIN_CACHED_PRODUCTS = 20
 
-    // Single Source of Truth — always from Room
+    
     val allProducts: Flow<List<Product>> = productDao.getHighQualityProducts()
 
-    /**
-     * Advanced ETL Pipeline: Normalizes scraped data before Room insertion.
-     */
+    
     private suspend fun processAndSave(onlineResults: List<Product>) {
         android.util.Log.d("ProductRepo", "Processing ${onlineResults.size} raw results")
         val processed = onlineResults.map { raw ->
@@ -50,8 +44,8 @@ class ProductRepository(
             )
         }
         
-        val highQuality = processed.filter { it.qualityScore > 60 }
-        android.util.Log.d("ProductRepo", "Saving ${highQuality.size} high quality products to DB")
+        val highQuality = processed.filter { it.qualityScore >= 50 }
+        android.util.Log.d("ProductRepo", "Saving ${highQuality.size} qualified products to DB")
         
         if (highQuality.isNotEmpty()) {
             productDao.insertProducts(highQuality)
@@ -74,16 +68,15 @@ class ProductRepository(
         var score = 100
         val lowerName = product.name.lowercase()
         
-        // Deduct if name implies it's not a standalone product shot
-        if (lowerName.contains("model") || lowerName.contains("wearing")) score -= 30
-        if (product.mainImageUrl.isBlank()) score = 0
-        if (product.description.length < 10) score -= 10
+        if (product.mainImageUrl.isBlank()) return 0
+        if (lowerName.contains(" wearing ") || lowerName.contains(" model ")) score -= 20
+        if (product.description.length < 5) score -= 20
         
         return score.coerceAtLeast(0)
     }
 
     init {
-        // Real-time metadata sync from Firebase RTD
+        
         variationsRef.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val variations = mutableListOf<Variation>()
@@ -103,7 +96,7 @@ class ProductRepository(
             }
         })
 
-        // Real-time products sync from Firebase RTD
+        
         productsRef.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val onlineProducts = mutableListOf<Product>()
@@ -127,25 +120,21 @@ class ProductRepository(
         }
     }
 
-    /**
-     * Searches online but returns cached results immediately via the Room Flow.
-     * The background refresh only triggers if there are few matching results or they are stale.
-     * @return true if an actual network scrape was performed, false if cached data was sufficient.
-     */
+    
     suspend fun searchOnline(query: String): Boolean = withContext(Dispatchers.IO) {
         if (query.isBlank()) return@withContext false
 
-        // Step 1: Check how many cached results we have for this query
+        
         val localResults = productDao.searchProductsList(query)
         val areResultsFresh = localResults.all { it.lastUpdated > 0L &&
             (System.currentTimeMillis() - it.lastUpdated) < STALE_THRESHOLD_MS }
 
-        // Step 2: If we have enough fresh cached results, skip scraping
+        
         if (localResults.size >= 10 && areResultsFresh) {
             return@withContext false
         }
 
-        // Step 3: Otherwise, do a light background scrape (non-blocking)
+        
         try {
             val onlineResults = ProductApiService.searchProductsOnline(query)
             if (onlineResults.isNotEmpty()) {
@@ -154,16 +143,12 @@ class ProductRepository(
             return@withContext true
         } catch (e: Exception) {
             e.printStackTrace()
-            // Silently fail — cached results are still shown
+            
             return@withContext false
         }
     }
 
-    /**
-     * Syncs products from online sources.
-     * If we have enough cached products, just refreshes stale ones in background.
-     * If the cache is nearly empty, does a full sync.
-     */
+    
     suspend fun syncProducts() {
         val cachedCount = productDao.getProductCount()
         if (cachedCount < MIN_CACHED_PRODUCTS) {
@@ -173,10 +158,7 @@ class ProductRepository(
         }
     }
 
-    /**
-     * Seeds the curated women's fashion catalog into Room on first launch.
-     * This ensures the app always has rich data even without network access.
-     */
+    
     private suspend fun seedCuratedCatalog() {
         val seedProducts = SeedData.getProducts(context)
         if (seedProducts.isNotEmpty()) {

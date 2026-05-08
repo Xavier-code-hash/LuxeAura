@@ -10,10 +10,7 @@ import okhttp3.Request
 import org.jsoup.Jsoup
 import java.net.URLEncoder
 
-/**
- * Optimized Fashion Scraper Service.
- * Implements smarter delay logic and randomized navigation to avoid bot detection.
- */
+
 object ProductScraperService {
 
     private const val AMAZON_SEARCH_URL = "https://www.amazon.com/s?k="
@@ -26,23 +23,21 @@ object ProductScraperService {
         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1"
     )
 
-    /**
-     * Scrapes products. Now sequential with randomized delays to look human.
-     */
+    
     suspend fun scrapeProducts(query: String): List<Product> = withContext(Dispatchers.IO) {
         val results = mutableListOf<Product>()
-        
-        // Simplified query to avoid over-filtering at the search engine level
+
+
         val productCentricQuery = "$query still life"
-        
+
         android.util.Log.d("Scraper", "Searching for: $productCentricQuery")
         
-        // Amazon search (Primary)
+
         val amz = scrapeAmazon(productCentricQuery)
         android.util.Log.d("Scraper", "Amazon found ${amz.size} items")
         results.addAll(amz)
-        
-        // Human-like pause before second engine
+
+
         if (results.size < 5) {
             delay((500..1500).random().toLong())
             val mkt = scrapeGlobalMarketplace(productCentricQuery)
@@ -61,7 +56,7 @@ object ProductScraperService {
     private suspend fun scrapeAmazon(query: String): List<Product> {
         val results = mutableListOf<Product>()
         try {
-            // Enhanced query for strictly female products
+            
             val focusedQuery = when {
                 query.lowercase().contains("women") -> query
                 query.lowercase().contains("jewelry") -> "women's jewelry $query"
@@ -73,7 +68,7 @@ object ProductScraperService {
                 .url(url)
                 .header("User-Agent", USER_AGENTS.random())
                 .header("Accept-Language", "en-US,en;q=0.9")
-                .header("Referer", "https://www.google.com/")
+                .header("Referer", "https://www.amazon.com/")
                 .build()
 
             val response = ApiClient.scrapingClient.newCall(request).execute()
@@ -134,7 +129,7 @@ object ProductScraperService {
             val request = Request.Builder()
                 .url(url)
                 .header("User-Agent", USER_AGENTS.random())
-                .header("Referer", "https://www.bing.com/")
+                .header("Referer", "https://www.google.com/")
                 .build()
 
             val response = ApiClient.scrapingClient.newCall(request).execute()

@@ -6,10 +6,7 @@ import androidx.work.WorkerParameters
 import com.rayes.ray.data.local.AppDatabase
 import com.rayes.ray.data.repository.ProductRepository
 
-/**
- * Background worker to sync products from Firebase to local Room database.
- * Optimized for low resource usage by running periodically in the background.
- */
+
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {

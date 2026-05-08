@@ -5,10 +5,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.rayes.ray.models.Product
 
-/**
- * Handles loading seed catalog of women's fashion products from JSON.
- * Used as fallback when network scraping is unavailable.
- */
+
 object SeedData {
 
     fun getProducts(context: Context): List<Product> {

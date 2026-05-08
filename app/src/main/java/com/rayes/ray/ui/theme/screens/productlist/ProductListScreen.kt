@@ -37,7 +37,7 @@ fun ProductListScreen(
     viewModel: ProductViewModel = viewModel(),
     wishlistViewModel: WishlistViewModel = viewModel()
 ) {
-    // Set category in ViewModel when screen opens
+    
     viewModel.onCategorySelected(category)
 
     val products by viewModel.products.collectAsState()
@@ -158,7 +158,7 @@ fun ProductListContent(
                 }
             }
 
-            // Show a full-screen spinner only while loading with NO cached data
+            
             if (isRefreshing && products.isEmpty()) {
                 CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center),
@@ -166,7 +166,7 @@ fun ProductListContent(
                 )
             }
             
-            // Subtle background refresh indicator when cached data is visible
+            
             if (isSearchingOnline && products.isNotEmpty()) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),

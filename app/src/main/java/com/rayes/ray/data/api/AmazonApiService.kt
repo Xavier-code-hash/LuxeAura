@@ -9,23 +9,28 @@ import retrofit2.http.Query
 interface AmazonApiService {
     @GET("search")
     suspend fun searchProducts(
-        @Query("keywords") query: String,
-        @Query("marketplace") marketplace: String = "US",
+        @Query("query") query: String,
+        @Query("country") country: String = "US",
+        @Query("category_id") categoryId: String = "aps",
         @Header("X-RapidAPI-Key") apiKey: String = BuildConfig.RAPID_API_KEY,
-        @Header("X-RapidAPI-Host") host: String = "amazon-price1.p.rapidapi.com"
+        @Header("X-RapidAPI-Host") host: String = "real-time-amazon-data.p.rapidapi.com"
     ): Response<AmazonSearchResponse>
 }
 
 data class AmazonSearchResponse(
-    val result: List<AmazonProduct>?
+    val data: AmazonSearchData?
+)
+
+data class AmazonSearchData(
+    val products: List<AmazonProduct>?
 )
 
 data class AmazonProduct(
-    val ASIN: String,
-    val title: String,
-    val price: String?,
-    val imageUrl: String?,
-    val detailPageURL: String?,
-    val rating: String?,
-    val totalReviews: String?
+    val asin: String,
+    val product_title: String,
+    val product_price: String?,
+    val product_photo: String?,
+    val product_url: String?,
+    val product_star_rating: String?,
+    val product_num_ratings: Int?
 )

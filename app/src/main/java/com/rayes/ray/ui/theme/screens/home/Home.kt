@@ -123,12 +123,12 @@ fun Home(navController: NavHostController, viewModel: ProductViewModel = viewMod
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalItemSpacing = 16.dp
             ) {
-                // 1. Editorial Hero Section
+                
                 item(span = StaggeredGridItemSpan.FullLine) {
                     LuxeVideoHero(onExplore = { navController.navigate(Routes_Collections) })
                 }
 
-                // 2. Discover Section (Categories)
+                
                 item(span = StaggeredGridItemSpan.FullLine) {
                     Column {
                         Spacer(modifier = Modifier.height(8.dp))
@@ -145,12 +145,12 @@ fun Home(navController: NavHostController, viewModel: ProductViewModel = viewMod
                     }
                 }
 
-                // 3. Style Quiz Banner
+                
                 item(span = StaggeredGridItemSpan.FullLine) {
                     LuxeStyleQuizPromo(onClick = { navController.navigate(Routes_StyleQuiz) })
                 }
 
-                // 4. Featured Collections Header
+                
                 item(span = StaggeredGridItemSpan.FullLine) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -172,7 +172,7 @@ fun Home(navController: NavHostController, viewModel: ProductViewModel = viewMod
                     }
                 }
 
-                // 5. Product Grid
+                
                 staggeredItems(products, key = { it.id }) { product ->
                     BentoProductItem(product) {
                         navController.navigate("$Routes_ProductDetails/${product.id}")
@@ -186,10 +186,10 @@ fun Home(navController: NavHostController, viewModel: ProductViewModel = viewMod
 @Composable
 fun LuxeCategoryRow(onCategoryClick: (String) -> Unit) {
     val categories = listOf(
-        Triple("Jewelry", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=2070", "Jewelry"),
-        Triple("Apparel", "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070", "Apparel"),
-        Triple("Shoes", "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=2080", "Shoes"),
-        Triple("Bags", "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1935", "Bags")
+        Triple("Jewelry", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400", "jewelry"),
+        Triple("Apparel", "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400", "apparel"),
+        Triple("Shoes", "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400", "shoes"),
+        Triple("Bags", "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400", "bags")
     )
 
     LazyRow(
@@ -261,11 +261,11 @@ fun LuxeVideoHero(onExplore: () -> Unit) {
     LuxeCard(
         modifier = Modifier
             .fillMaxWidth()
-            .height(500.dp) // Slightly taller for more impact
+            .height(500.dp) 
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             VideoHeader(
-                videoUrl = "https://assets.mixkit.co/videos/preview/mixkit-fashion-model-posing-in-a-golden-dress-40436-large.mp4",
+                videoUrl = "https://www.pexels.com/video-files/1906153/1906153-hd_1920_1080_25fps.mp4",
                 modifier = Modifier.fillMaxSize()
             )
             
@@ -316,7 +316,7 @@ fun BentoProductItem(product: Product, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp), // More rounded for modern look
+        shape = RoundedCornerShape(16.dp), 
         colors = CardDefaults.cardColors(containerColor = LuxeSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = BorderStroke(1.dp, LuxeDivider.copy(alpha = 0.3f))
@@ -325,7 +325,7 @@ fun BentoProductItem(product: Product, onClick: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(0.85f) // More vertical editorial look
+                    .aspectRatio(0.85f) 
             ) {
                 AsyncImage(
                     model = product.mainImageUrl,
@@ -388,7 +388,7 @@ fun LuxeFilterContent(
 
         LuxeDivider(modifier = Modifier.padding(vertical = 16.dp))
 
-        // Material
+        
         Text("MATERIAL", style = Typography.labelSmall, color = LuxeSecondaryText)
         Spacer(modifier = Modifier.height(16.dp))
         availableMaterials.forEach { material ->
@@ -425,7 +425,7 @@ fun LuxeFilterContent(
     }
 }
 
-// Compatibility Aliases
+
 @Composable fun ProductItem(product: Product, onClick: () -> Unit) = BentoProductItem(product, onClick)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun FilterBottomSheet(state: com.rayes.ray.data.FilterState, materials: List<String>, onMaterial: (String?) -> Unit, onClear: () -> Unit, onDismiss: () -> Unit) {
