@@ -69,7 +69,7 @@ fun ProductDetail(
         } else {
             val isWishlisted by wishlistViewModel.isWishlisted(currentProduct.id).collectAsState(initial = false)
             
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize().background(LuxeBackground)) {
                 
                 Column(
                     modifier = Modifier
@@ -77,7 +77,7 @@ fun ProductDetail(
                         .verticalScroll(rememberScrollState())
                 ) {
                     
-                    Box(modifier = Modifier.fillMaxWidth().height(650.dp)) {
+                    Box(modifier = Modifier.fillMaxWidth().height(650.dp).background(LuxeSurface)) {
                         AsyncImage(
                             model = currentProduct.mainImageUrl,
                             contentDescription = currentProduct.name,
@@ -85,6 +85,18 @@ fun ProductDetail(
                             contentScale = ContentScale.Crop
                         )
                         
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "AURA",
+                                style = Typography.displayLarge,
+                                fontSize = 80.sp,
+                                letterSpacing = 20.sp,
+                                color = LuxePrimaryCTA.copy(alpha = 0.05f)
+                            )
+                        }
                         
                         Box(
                             modifier = Modifier
@@ -98,7 +110,6 @@ fun ProductDetail(
                         )
                     }
 
-                    
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -106,7 +117,7 @@ fun ProductDetail(
                             .padding(horizontal = 28.dp, vertical = 32.dp)
                     ) {
                         Text(
-                            text = (currentProduct.name ?: "Unknown Product").uppercase(),
+                            text = currentProduct.name.uppercase(),
                             style = Typography.displayLarge.copy(
                                 fontSize = 30.sp,
                                 letterSpacing = 2.sp,
@@ -146,7 +157,6 @@ fun ProductDetail(
 
                         Spacer(modifier = Modifier.height(40.dp))
 
-                        
                         DetailRow("MATERIAL", (currentProduct.material ?: "Other").uppercase())
                         DetailRow("OCCASION", (currentProduct.occasion ?: "Daily Luxury").uppercase())
                         DetailRow("SUSTAINABILITY", "${currentProduct.sustainabilityRating ?: 0}% CERTIFIED")
@@ -155,7 +165,6 @@ fun ProductDetail(
                     }
                 }
 
-                
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -187,7 +196,6 @@ fun ProductDetail(
                     }
                 }
 
-                
                 Surface(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)

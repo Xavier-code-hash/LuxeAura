@@ -66,7 +66,6 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
             alpha = 0.5f
         )
 
-        // Dark gradient overlay for better text readability
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -89,7 +88,6 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
         ) {
             Spacer(modifier = Modifier.height(100.dp))
             
-            
             Text(
                 text = "LUXE AURA",
                 style = Typography.displayLarge.copy(
@@ -101,7 +99,7 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
             )
             
             Text(
-                text = "EST. 2025",
+                text = "EST. 2026",
                 style = Typography.labelSmall.copy(
                     letterSpacing = 6.sp,
                     color = LuxeSecondaryText,
@@ -131,7 +129,6 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            
             LuxeInputField(
                 value = email,
                 onValueChange = { email = it },
@@ -153,7 +150,6 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
             )
 
-            
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 Text(
                     text = "Forgot Password?",
@@ -167,7 +163,6 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            
             LuxeGoldButton(
                 onClick = { authViewModel.login(context, navController, email, password) },
                 modifier = Modifier
@@ -179,7 +174,6 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -196,7 +190,6 @@ fun LogIn(navController: NavHostController, authViewModel: AuthViewModel = viewM
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,

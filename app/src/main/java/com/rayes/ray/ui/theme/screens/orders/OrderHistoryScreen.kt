@@ -10,23 +10,30 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.rayes.ray.data.OrderViewModel
+import com.rayes.ray.models.Order
 import com.rayes.ray.navigation.Routes_OrderDetails
 import com.rayes.ray.ui.theme.*
+import java.text.SimpleDateFormat
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderHistoryScreen(
-    navController: NavHostController
+    navController: NavHostController,
+    viewModel: OrderViewModel = viewModel()
 ) {
-    
-    val orders = listOf("ORD-9821", "ORD-7742", "ORD-1029")
+    val orders by viewModel.orders.collectAsState()
 
     Scaffold(
         topBar = {
@@ -37,7 +44,7 @@ fun OrderHistoryScreen(
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back")
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = LuxeBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = LuxeBackground)
             )
         },
         containerColor = LuxeBackground
@@ -54,9 +61,9 @@ fun OrderHistoryScreen(
                 contentPadding = PaddingValues(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                items(orders) { orderId ->
-                    LuxeOrderCard(orderId) {
-                        navController.navigate("${Routes_OrderDetails}/$orderId")
+                items(orders) { order ->
+                    LuxeOrderCard(order) {
+                        navController.navigate("${Routes_OrderDetails}/${order.orderId}")
                     }
                 }
             }
@@ -65,7 +72,10 @@ fun OrderHistoryScreen(
 }
 
 @Composable
-fun LuxeOrderCard(orderId: String, onClick: () -> Unit) {
+fun LuxeOrderCard(order: Order, onClick: () -> Unit) {
+    val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+    val dateString = dateFormat.format(Date(order.timestamp))
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -79,11 +89,13 @@ fun LuxeOrderCard(orderId: String, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(orderId, style = Typography.labelMedium, color = LuxeText, letterSpacing = 1.sp)
+                Text(order.orderId, style = Typography.labelMedium, color = LuxeText, letterSpacing = 1.sp)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("PLACED ON 12 MAY 2026", style = Typography.labelSmall, color = LuxeSecondaryText)
+                Text("PLACED ON $dateString", style = Typography.labelSmall, color = LuxeSecondaryText)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Status: Processing", style = Typography.bodySmall, color = LuxeAccent)
+                Text("Status: ${order.status}", style = Typography.bodySmall, color = LuxeAccent)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("Total: KES ${String.format("%.2f", order.totalAmount)}", style = Typography.bodyMedium, color = LuxePrimaryCTA)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = LuxeDivider)
         }

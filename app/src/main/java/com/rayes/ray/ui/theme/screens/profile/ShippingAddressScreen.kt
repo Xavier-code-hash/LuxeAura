@@ -35,40 +35,41 @@ fun ShippingAddressScreen(navController: NavHostController, viewModel: ShippingV
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("SHIPPING ADDRESSES", fontWeight = FontWeight.Bold, letterSpacing = 2.sp) },
+                title = { Text("SHIPPING ADDRESSES", style = Typography.labelMedium, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, color = LuxeText) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back", tint = LuxeText)
                     }
                 },
                 actions = {
                     IconButton(onClick = { showAddDialog = true }) {
-                        Icon(Icons.Default.Add, contentDescription = "Add Address", tint = AuraTeal)
+                        Icon(Icons.Default.Add, contentDescription = "Add Address", tint = LuxeAccent)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = AuraBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = LuxeBackground)
             )
         },
-        containerColor = AuraBackground
+        containerColor = LuxeBackground
     ) { padding ->
         if (addresses.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("No saved addresses", color = TextSecondary)
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("No saved addresses", color = LuxeSecondaryText, style = Typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(24.dp))
                     Button(
                         onClick = { showAddDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = AuraTeal)
+                        colors = ButtonDefaults.buttonColors(containerColor = LuxeAccent),
+                        shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text("Add New Address")
+                        Text("ADD NEW ADDRESS", color = Color.Black, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 items(addresses) { address ->
                     AddressItemCard(
@@ -94,40 +95,43 @@ fun ShippingAddressScreen(navController: NavHostController, viewModel: ShippingV
 
 @Composable
 fun AddressItemCard(address: ShippingAddress, onDelete: () -> Unit, onSetDefault: () -> Unit) {
-    Card(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(8.dp),
+        color = LuxeSurface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (address.isDefault) LuxeAccent else LuxeDivider)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = address.fullName, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = AuraDark)
+                Text(text = address.fullName.uppercase(), style = Typography.labelMedium, color = LuxeText)
                 if (address.isDefault) {
                     Surface(
-                        color = Color(0xFFE0F2F1),
+                        color = LuxeAccent.copy(alpha = 0.1f),
                         shape = RoundedCornerShape(4.dp)
                     ) {
                         Text(
                             text = "DEFAULT",
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            style = Typography.labelSmall,
                             fontSize = 10.sp,
-                            color = AuraTeal,
+                            color = LuxeAccent,
                             fontWeight = FontWeight.Bold
                         )
                     }
                 }
             }
             
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = address.phoneNumber, fontSize = 14.sp, color = TextSecondary)
-            Text(text = "${address.addressLine}, ${address.city}", fontSize = 14.sp, color = TextSecondary)
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(text = address.phoneNumber, style = Typography.bodyMedium, color = LuxeSecondaryText)
+            Text(text = "${address.addressLine}, ${address.city}", style = Typography.bodyMedium, color = LuxeSecondaryText)
             
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color(0xFFF0F0F0))
+            Spacer(modifier = Modifier.height(20.dp))
+            LuxeDivider()
+            Spacer(modifier = Modifier.height(12.dp))
             
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -135,25 +139,25 @@ fun AddressItemCard(address: ShippingAddress, onDelete: () -> Unit, onSetDefault
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.clickable { onSetDefault() },
+                    modifier = Modifier.clickable { if (!address.isDefault) onSetDefault() },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = if (address.isDefault) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                         contentDescription = null,
-                        tint = if (address.isDefault) AuraTeal else TextHint,
+                        tint = if (address.isDefault) LuxeAccent else LuxePlaceholderText,
                         modifier = Modifier.size(20.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Set as default",
-                        fontSize = 14.sp,
-                        color = if (address.isDefault) AuraTeal else TextSecondary
+                        text = "SET AS DEFAULT",
+                        style = Typography.labelSmall,
+                        color = if (address.isDefault) LuxeAccent else LuxeSecondaryText
                     )
                 }
                 
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red.copy(alpha = 0.6f))
+                    Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -170,16 +174,21 @@ fun AddAddressDialog(onDismiss: () -> Unit, onConfirm: (String, String, String, 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add New Address") },
+        title = { Text("ADD NEW ADDRESS", style = Typography.labelMedium, color = LuxeText) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") })
-                OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone Number") })
-                OutlinedTextField(value = addr, onValueChange = { addr = it }, label = { Text("Address Line") })
-                OutlinedTextField(value = city, onValueChange = { city = it }, label = { Text("City") })
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SettingsTextField(value = name, onValueChange = { name = it }, label = "Full Name")
+                SettingsTextField(value = phone, onValueChange = { phone = it }, label = "Phone Number")
+                SettingsTextField(value = addr, onValueChange = { addr = it }, label = "Address Line")
+                SettingsTextField(value = city, onValueChange = { city = it }, label = "City")
+                
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = isDefault, onCheckedChange = { isDefault = it })
-                    Text("Set as default address")
+                    Checkbox(
+                        checked = isDefault, 
+                        onCheckedChange = { isDefault = it },
+                        colors = CheckboxDefaults.colors(checkedColor = LuxeAccent, uncheckedColor = LuxeSecondaryText)
+                    )
+                    Text("Set as default address", style = Typography.bodyMedium, color = LuxeText)
                 }
             }
         },
@@ -188,13 +197,36 @@ fun AddAddressDialog(onDismiss: () -> Unit, onConfirm: (String, String, String, 
                 onClick = { onConfirm(name, phone, addr, city, isDefault) },
                 enabled = name.isNotBlank() && phone.isNotBlank() && addr.isNotBlank() && city.isNotBlank()
             ) {
-                Text("ADD")
+                Text("ADD", color = LuxeAccent, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL")
+                Text("CANCEL", color = LuxeSecondaryText)
             }
-        }
+        },
+        containerColor = LuxeSurface
+    )
+}
+
+@Composable
+fun SettingsTextField(value: String, onValueChange: (String) -> Unit, label: String) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label, style = Typography.bodySmall) },
+        modifier = Modifier.fillMaxWidth(),
+        textStyle = Typography.bodyMedium,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = LuxeAccent,
+            unfocusedBorderColor = LuxeDivider,
+            focusedLabelColor = LuxeAccent,
+            unfocusedLabelColor = LuxeSecondaryText,
+            cursorColor = LuxeAccent,
+            focusedTextColor = LuxeText,
+            unfocusedTextColor = LuxeText
+        ),
+        singleLine = true,
+        shape = RoundedCornerShape(8.dp)
     )
 }

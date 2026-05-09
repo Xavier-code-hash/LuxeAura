@@ -33,11 +33,11 @@ data class CollectionItem(
 @Composable
 fun CollectionsScreen(navController: NavHostController) {
     val collections = listOf(
-        CollectionItem("Fine Jewelry", "Exquisite 18K Gold & Diamonds", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800", "jewelry"),
-        CollectionItem("Luxury Apparel", "High-fashion tailored pieces", "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800", "apparel"),
-        CollectionItem("Premium Shoes", "Crafted for elegance", "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=800", "shoes"),
-        CollectionItem("Statement Bags", "Timeless leather craftsmanship", "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800", "bags"),
-        CollectionItem("Timepieces", "Precision meets luxury", "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=800", "watches")
+        CollectionItem("Fine Jewelry", "Exquisite 18K Gold & Diamonds", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800", "Jewelry"),
+        CollectionItem("Luxury Apparel", "High-fashion tailored pieces", "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800", "Clothing"),
+        CollectionItem("Premium Shoes", "Crafted for elegance", "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=800", "Shoes"),
+        CollectionItem("Statement Bags", "Timeless leather craftsmanship", "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800", "Bags"),
+        CollectionItem("Timepieces", "Precision meets luxury", "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=800", "Accessories")
     )
 
     Scaffold(
@@ -49,7 +49,7 @@ fun CollectionsScreen(navController: NavHostController) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back")
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = LuxeBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = LuxeBackground)
             )
         },
         bottomBar = {

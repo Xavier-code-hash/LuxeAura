@@ -39,6 +39,9 @@ android {
         buildConfigField("String", "MPESA_CALLBACK_URL", "\"https://sandbox.safaricom.co.ke/mpesa/callback\"")
         buildConfigField("String", "MPESA_BUSINESS_SHORT_CODE", "\"174379\"")
         
+        buildConfigField("String", "CLOUDINARY_CLOUD_NAME", "\"${localProperties.getProperty("cloudinary_cloud_name") ?: ""}\"")
+        buildConfigField("String", "CLOUDINARY_API_KEY", "\"${localProperties.getProperty("cloudinary_api_key") ?: ""}\"")
+        
         buildConfigField("String", "AMAZON_BASE_URL", "\"https://real-time-amazon-data.p.rapidapi.com/\"")
         buildConfigField("String", "MPESA_BASE_URL", "\"https://sandbox.safaricom.co.ke/\"")
     }

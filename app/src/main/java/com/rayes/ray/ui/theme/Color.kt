@@ -18,8 +18,8 @@ val LuxeDivider = Color(0xFF2A2A2A)
 val LuxeInteractive = Color(0xFFD4AF37)
 val LuxeSurface = Color(0xFF1E1E1E)
 
-val SplashGradientStart = Color(0xFF8C1D40)
-val SplashGradientEnd = Color(0xFFB11226)
+val SplashGradientStart = Color(0xFF000000)
+val SplashGradientEnd = Color(0xFF1A1A1A)
 
 val IntroGradientStart = Color(0xFF1A1A1A)
 val IntroGradientEnd = Color(0xFF000000)

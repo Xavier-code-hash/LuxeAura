@@ -107,4 +107,9 @@ class AuthViewModel : ViewModel() {
     fun isLoggedin(): Boolean {
         return mAuth.currentUser != null
     }
+
+    fun updateProfileImage(imageUrl: String) {
+        val uid = mAuth.currentUser?.uid ?: return
+        rtd.child(uid).child("profileImageUrl").setValue(imageUrl)
+    }
 }

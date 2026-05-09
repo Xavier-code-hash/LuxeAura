@@ -7,6 +7,7 @@ class User {
     var fullName = ""
     var email = ""
     var uid = ""
+    var profileImageUrl: String = ""
     var preferences: UserPreferences = UserPreferences()
     var wishlist: Map<String, WishlistItem> = emptyMap() 
     var addresses: Map<String, Address> = emptyMap()

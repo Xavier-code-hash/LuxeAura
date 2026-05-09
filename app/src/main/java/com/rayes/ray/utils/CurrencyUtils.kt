@@ -5,14 +5,10 @@ import java.util.Locale
 
 
 object CurrencyUtils {
-    private val kshFormatter = NumberFormat.getCurrencyInstance(Locale("en", "KE")).apply {
-        
-        
-    }
-
     fun formatKsh(amount: Double): String {
         val formatter = NumberFormat.getInstance(Locale("en", "KE"))
-        return "KSh ${formatter.format(amount.toLong())}"
+        formatter.maximumFractionDigits = 0
+        return "KSh ${formatter.format(amount)}"
     }
 }
 

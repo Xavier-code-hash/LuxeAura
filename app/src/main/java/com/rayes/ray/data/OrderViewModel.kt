@@ -18,4 +18,8 @@ class OrderViewModel(application: Application) : AndroidViewModel(application) {
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    suspend fun getOrderById(orderId: String): Order? {
+        return orderDao.getOrderById(orderId)
+    }
 }

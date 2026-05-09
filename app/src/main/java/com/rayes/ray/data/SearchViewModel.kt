@@ -8,11 +8,15 @@ import com.rayes.ray.data.repository.ProductRepository
 import com.rayes.ray.data.repository.SearchRepository
 import com.rayes.ray.models.Product
 import com.rayes.ray.models.SearchHistory
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class SearchViewModel(application: Application) : AndroidViewModel(application) {
     private val searchRepository: SearchRepository
     private val productRepository: ProductRepository
@@ -42,46 +46,54 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         )
     }
 
-    private val _searchResults = MutableStateFlow<List<Product>>(emptyList())
-    val searchResults: StateFlow<List<Product>> = _searchResults.asStateFlow()
+    val searchResults: StateFlow<List<Product>> = _searchQuery
+        .debounce(400)
+        .flatMapLatest { query ->
+            if (query.isBlank()) {
+                flowOf(emptyList())
+            } else {
+                productRepository.searchProducts(query)
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
-    private var searchJob: Job? = null
+    private var onlineSearchJob: Job? = null
 
     fun onQueryChange(query: String) {
         _searchQuery.value = query
-        if (query.isNotBlank()) {
-            triggerSearchInternal(query)
+        if (query.length >= 3) {
+            triggerOnlineFetch(query)
         } else {
-            _searchResults.value = emptyList()
+            onlineSearchJob?.cancel()
+            _isSearching.value = false
         }
     }
 
-    private fun triggerSearchInternal(query: String) {
-        searchJob?.cancel()
-        searchJob = viewModelScope.launch {
+    private fun triggerOnlineFetch(query: String) {
+        onlineSearchJob?.cancel()
+        val currentJob = viewModelScope.launch {
+            delay(1000) 
+            
             _isSearching.value = true
-            // 1. Show local results immediately
-            _searchResults.value = productRepository.searchProductsSync(query)
-
-            if (query.length >= 3) {
-                // Short debounce before network call
-                delay(500)
-                _errorMessage.value = null
-                try {
-                    // 2. Trigger online fetch
-                    productRepository.searchOnline(query)
-
-                    // 3. Refresh results from local DB after online fetch
-                    _searchResults.value = productRepository.searchProductsSync(query)
-                } catch (e: Exception) {
-                    android.util.Log.e("SearchVM", "Search Error: ${e.localizedMessage}")
-                } finally {
+            _errorMessage.value = null
+            
+            try {
+                productRepository.searchOnline(query)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("SearchVM", "Search Error: ${e.localizedMessage}")
+            } finally {
+                if (onlineSearchJob == this.coroutineContext[Job]) {
                     _isSearching.value = false
                 }
-            } else {
-                _isSearching.value = false
             }
         }
+        onlineSearchJob = currentJob
     }
 
     fun clearError() {
@@ -90,8 +102,10 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
 
     fun onSearchExplicit(query: String) {
         viewModelScope.launch {
-            searchRepository.saveSearch(query)
-            triggerSearchInternal(query)
+            if (query.isNotBlank()) {
+                searchRepository.saveSearch(query)
+                triggerOnlineFetch(query)
+            }
         }
     }
 

@@ -63,7 +63,6 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
             alpha = 0.5f
         )
 
-        // Dark gradient overlay for better text readability
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -85,7 +84,6 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(80.dp))
-            
             
             Text(
                 text = "LUXE AURA",
@@ -128,7 +126,6 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            
             LuxeInputField(
                 value = fullName,
                 onValueChange = { fullName = it },
@@ -175,7 +172,6 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            
             LuxeGoldButton(
                 onClick = {
                     authViewModel.signup(context, navController, fullName, email, password, confirmPassword)
@@ -189,7 +185,6 @@ fun Register(navController: NavHostController, authViewModel: AuthViewModel = vi
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,

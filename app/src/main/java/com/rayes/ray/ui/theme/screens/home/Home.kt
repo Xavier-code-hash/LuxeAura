@@ -14,30 +14,31 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
-import com.rayes.ray.R
+import com.rayes.ray.data.FilterState
 import com.rayes.ray.data.ProductViewModel
 import com.rayes.ray.models.Product
 import com.rayes.ray.navigation.*
 import com.rayes.ray.ui.theme.*
 import com.rayes.ray.ui.theme.components.VideoHeader
+import com.rayes.ray.utils.CloudinaryHelper
 import com.rayes.ray.utils.toKsh
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
@@ -50,6 +51,15 @@ fun Home(navController: NavHostController, viewModel: ProductViewModel = viewMod
     
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    
+    var heroVideoUrl by remember { mutableStateOf("https://v.ftcdn.net/05/20/86/55/700_F_520865583_D0458Z7q9Q4v7wN1H9M5YV1X0Zp0yH6v_ST.mp4") }
+
+    LaunchedEffect(Unit) {
+        val migratedUrl = CloudinaryHelper.uploadFromUrl(heroVideoUrl, isVideo = true)
+        if (migratedUrl != null) {
+            heroVideoUrl = migratedUrl
+        }
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -62,10 +72,7 @@ fun Home(navController: NavHostController, viewModel: ProductViewModel = viewMod
                 LuxeFilterContent(
                     filterState = filterState,
                     availableMaterials = viewModel.availableMaterials.collectAsState().value,
-                    availableOccasions = viewModel.availableOccasions.collectAsState().value,
                     onMaterialSelected = { viewModel.onMaterialSelected(it) },
-                    onOccasionSelected = { viewModel.onOccasionSelected(it) },
-                    onSustainabilityChanged = { viewModel.onSustainabilityChanged(it) },
                     onClearFilters = { viewModel.clearFilters() },
                     onClose = { scope.launch { drawerState.close() } }
                 )
@@ -96,7 +103,7 @@ fun Home(navController: NavHostController, viewModel: ProductViewModel = viewMod
                             Icon(Icons.Outlined.ShoppingBag, contentDescription = "Cart", tint = LuxePrimaryText)
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = LuxeBackground)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = LuxeBackground)
                 )
             },
             bottomBar = {
@@ -125,7 +132,10 @@ fun Home(navController: NavHostController, viewModel: ProductViewModel = viewMod
             ) {
                 
                 item(span = StaggeredGridItemSpan.FullLine) {
-                    LuxeVideoHero(onExplore = { navController.navigate(Routes_Collections) })
+                    LuxeVideoHero(
+                        videoUrl = heroVideoUrl,
+                        onExplore = { navController.navigate(Routes_Collections) }
+                    )
                 }
 
                 
@@ -186,10 +196,10 @@ fun Home(navController: NavHostController, viewModel: ProductViewModel = viewMod
 @Composable
 fun LuxeCategoryRow(onCategoryClick: (String) -> Unit) {
     val categories = listOf(
-        Triple("Jewelry", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400", "jewelry"),
-        Triple("Apparel", "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400", "apparel"),
-        Triple("Shoes", "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400", "shoes"),
-        Triple("Bags", "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400", "bags")
+        Triple("Jewelry", "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400", "Jewelry"),
+        Triple("Apparel", "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400", "Clothing"),
+        Triple("Shoes", "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400", "Shoes"),
+        Triple("Bags", "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400", "Bags")
     )
 
     LazyRow(
@@ -213,6 +223,12 @@ fun LuxeCategoryRow(onCategoryClick: (String) -> Unit) {
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
+                    Icon(
+                        Icons.Default.Diamond, 
+                        contentDescription = null, 
+                        modifier = Modifier.align(Alignment.Center).size(24.dp).alpha(0.1f),
+                        tint = LuxePrimaryCTA
+                    )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(name.uppercase(), style = Typography.labelSmall, fontSize = 10.sp, letterSpacing = 1.sp, color = LuxePrimaryText)
@@ -229,7 +245,7 @@ fun LuxeStyleQuizPromo(onClick: () -> Unit) {
             .clickable { onClick() },
         shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(containerColor = LuxeAccentBackground),
-        border = androidx.compose.foundation.BorderStroke(1.dp, LuxeCardBorder)
+        border = BorderStroke(1.dp, LuxeCardBorder)
     ) {
         Row(
             modifier = Modifier.padding(24.dp),
@@ -251,23 +267,33 @@ fun LuxeStyleQuizPromo(onClick: () -> Unit) {
                     color = LuxePrimaryText
                 )
             }
-            Icon(Icons.Default.ArrowForward, contentDescription = null, tint = LuxePrimaryCTA)
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = LuxePrimaryCTA)
         }
     }
 }
 
 @Composable
-fun LuxeVideoHero(onExplore: () -> Unit) {
+fun LuxeVideoHero(videoUrl: String, onExplore: () -> Unit) {
     LuxeCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(500.dp) 
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
+            AsyncImage(
+                model = "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1000",
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                placeholder = null
+            )
+
             VideoHeader(
-                videoUrl = "https://www.pexels.com/video-files/1906153/1906153-hd_1920_1080_25fps.mp4",
+                videoUrl = videoUrl,
                 modifier = Modifier.fillMaxSize()
             )
+            
+            Box(modifier = Modifier.fillMaxSize().background(LuxeBackground.copy(alpha = 0.4f)))
             
             Box(
                 modifier = Modifier
@@ -285,7 +311,7 @@ fun LuxeVideoHero(onExplore: () -> Unit) {
                     .padding(32.dp)
             ) {
                 Text(
-                    "COLLECTION 2025",
+                    "COLLECTION 2026",
                     style = Typography.labelSmall.copy(letterSpacing = 4.sp),
                     color = Color.White.copy(alpha = 0.8f)
                 )
@@ -326,12 +352,23 @@ fun BentoProductItem(product: Product, onClick: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.85f) 
+                    .background(LuxeSurface)
             ) {
                 AsyncImage(
                     model = product.mainImageUrl,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
+                    onLoading = { },
+                    error = null
+                )
+                
+                Text(
+                    "A", 
+                    modifier = Modifier.align(Alignment.Center).alpha(0.05f),
+                    style = Typography.displayLarge,
+                    fontSize = 120.sp,
+                    color = LuxePrimaryCTA
                 )
             }
             
@@ -339,7 +376,7 @@ fun BentoProductItem(product: Product, onClick: () -> Unit) {
                 modifier = Modifier.padding(16.dp)
             ) {
                 Text(
-                    text = (product.name ?: "Unknown").uppercase(),
+                    text = product.name.uppercase(),
                     style = Typography.labelSmall.copy(letterSpacing = 1.sp),
                     color = LuxePrimaryText,
                     maxLines = 1,
@@ -360,12 +397,9 @@ fun BentoProductItem(product: Product, onClick: () -> Unit) {
 
 @Composable
 fun LuxeFilterContent(
-    filterState: com.rayes.ray.data.FilterState,
+    filterState: FilterState,
     availableMaterials: List<String>,
-    availableOccasions: List<String>,
     onMaterialSelected: (String?) -> Unit,
-    onOccasionSelected: (String?) -> Unit,
-    onSustainabilityChanged: (Int) -> Unit,
     onClearFilters: () -> Unit,
     onClose: () -> Unit
 ) {
@@ -428,8 +462,8 @@ fun LuxeFilterContent(
 
 @Composable fun ProductItem(product: Product, onClick: () -> Unit) = BentoProductItem(product, onClick)
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun FilterBottomSheet(state: com.rayes.ray.data.FilterState, materials: List<String>, onMaterial: (String?) -> Unit, onClear: () -> Unit, onDismiss: () -> Unit) {
+@Composable fun FilterBottomSheet(state: FilterState, materials: List<String>, onMaterial: (String?) -> Unit, onClear: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = LuxeBackground, shape = RectangleShape) {
-        LuxeFilterContent(state, materials, emptyList(), onMaterial, {}, {}, onClear, onDismiss)
+        LuxeFilterContent(state, materials, onMaterial, onClear, onDismiss)
     }
 }

@@ -28,11 +28,12 @@ import com.rayes.ray.R
 import com.rayes.ray.navigation.Routes_LogIn
 import com.rayes.ray.ui.theme.*
 import kotlinx.coroutines.launch
+import coil.compose.AsyncImage
 
 data class OnboardingPage(
     val title: String,
     val description: String,
-    val imageRes: Int
+    val imageUrl: String
 )
 
 @Composable
@@ -40,18 +41,18 @@ fun Introduction(navController: NavHostController) {
     val pages = listOf(
         OnboardingPage(
             title = "Exquisite Collections",
-            description = "Discover our curated selection of fine jewelry and high-fashion pieces designed for elegance.",
-            imageRes = R.drawable.background1
+            description = "Discover a curated world of fine jewelry and high-fashion pieces designed for those who appreciate the finer things.",
+            imageUrl = "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=1000&auto=format&fit=crop"
         ),
         OnboardingPage(
-            title = "Timeless Elegance",
-            description = "Experience the perfect blend of modern style and classic sophistication in every detail.",
-            imageRes = R.drawable.background1
+            title = "Timeless Sophistication",
+            description = "Experience the perfect harmony of modern innovation and classic elegance in every meticulously crafted detail.",
+            imageUrl = "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=1000&auto=format&fit=crop"
         ),
         OnboardingPage(
-            title = "Your Personal Style",
-            description = "Elevate your look with pieces that reflect your unique personality and grace.",
-            imageRes = R.drawable.background1
+            title = "Refined Personal Style",
+            description = "Elevate your presence with exclusive pieces that mirror your unique grace and unparalleled standards.",
+            imageUrl = "https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=1000&auto=format&fit=crop"
         )
     )
 
@@ -162,40 +163,40 @@ fun OnboardingScreen(page: OnboardingPage) {
         Card(
             shape = RoundedCornerShape(24.dp),
             modifier = Modifier
-                .fillMaxWidth(0.85f)
+                .fillMaxWidth(0.9f)
                 .weight(1f), 
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             colors = CardDefaults.cardColors(containerColor = Color.Transparent)
         ) {
-            Image(
-                painter = painterResource(id = page.imageRes),
+            AsyncImage(
+                model = page.imageUrl,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit 
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)),
+                contentScale = ContentScale.Crop
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(48.dp))
 
         Text(
             text = page.title.uppercase(),
             style = Typography.displayLarge,
             color = LuxePrimaryText,
-            fontSize = 28.sp,
+            fontSize = 32.sp,
             textAlign = TextAlign.Center,
-            letterSpacing = 4.sp,
+            letterSpacing = 6.sp,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = page.description,
             style = Typography.bodyLarge,
             color = LuxeSecondaryText,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 32.dp),
-            lineHeight = 22.sp
+            modifier = Modifier.padding(horizontal = 40.dp),
+            lineHeight = 26.sp
         )
     }
 }

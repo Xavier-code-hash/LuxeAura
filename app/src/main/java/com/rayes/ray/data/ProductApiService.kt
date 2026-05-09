@@ -10,14 +10,13 @@ object ProductApiService {
 
     private val amazonApi = ApiClient.amazonRetrofit.create(AmazonApiService::class.java)
 
-    
     suspend fun searchProductsOnline(query: String): List<Product> {
         return try {
-            
-            val focusedQuery = if (query.lowercase().contains("women")) {
-                query
-            } else {
-                "women's $query fashion"
+            val focusedQuery = when {
+                query.lowercase().contains("women") -> query
+                query.lowercase().contains("jewelry") -> "women's jewelry $query"
+                query.lowercase().contains("perfume") || query.lowercase().contains("fragrance") -> "luxury $query for women"
+                else -> "women's $query fashion"
             }
             
             val response = amazonApi.searchProducts(focusedQuery)
@@ -28,6 +27,8 @@ object ProductApiService {
                     
                     val priceStr = amz.product_price?.replace("$", "")?.replace(",", "")?.trim()
                     val usdPrice = priceStr?.toDoubleOrNull() ?: 0.0
+                    if (usdPrice <= 0.0) return@mapNotNull null
+                    
                     val category = ProductUtils.detectCategory(amz.product_title)
                     val finalPrice = ProductUtils.calculateKenyanPrice(usdPrice, category)
                     
@@ -53,7 +54,6 @@ object ProductApiService {
                 }
             }
             
-            
             android.util.Log.w("ProductApi", "Amazon API returned no results, falling back to scraper")
             ProductScraperService.scrapeProducts(query)
             
@@ -63,7 +63,6 @@ object ProductApiService {
         }
     }
 
-    
     suspend fun fetchFemaleProducts(): List<Product> {
         val categories = listOf(
             "designer jewelry",
@@ -71,7 +70,8 @@ object ProductApiService {
             "leather handbags",
             "luxury heels",
             "ladies accessories",
-            "women's watches"
+            "women's watches",
+            "luxury perfumes"
         )
         return searchProductsOnline(categories.random())
     }

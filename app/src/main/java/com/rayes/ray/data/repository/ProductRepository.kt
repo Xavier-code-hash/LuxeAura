@@ -24,31 +24,32 @@ class ProductRepository(
     private val productsRef = rtd.child("products")
     private val variationsRef = rtd.child("variations")
 
-    
     private val STALE_THRESHOLD_MS = 6 * 60 * 60 * 1000L
-    
     private val MIN_CACHED_PRODUCTS = 20
 
-    
     val allProducts: Flow<List<Product>> = productDao.getHighQualityProducts()
 
-    
-    private suspend fun processAndSave(onlineResults: List<Product>) {
-        android.util.Log.d("ProductRepo", "Processing ${onlineResults.size} raw results")
+    private suspend fun processAndSave(onlineResults: List<Product>) = withContext(Dispatchers.IO) {
+        android.util.Log.d("ProductRepo", "Processing ${onlineResults.size} raw results with Cloudinary migration")
+        
         val processed = onlineResults.map { raw ->
-            raw.copy(
-                price = com.rayes.ray.utils.ProductUtils.normalizePrice(raw.price),
-                normalizedMaterial = normalizeMaterial(raw.material, raw.name),
-                qualityScore = calculateQualityScore(raw),
-                lastUpdated = System.currentTimeMillis()
-            )
-        }
+            async {
+                val finalImageUrl = com.rayes.ray.utils.CloudinaryHelper.uploadFromUrl(raw.mainImageUrl) ?: raw.mainImageUrl
+                raw.copy(
+                    price = com.rayes.ray.utils.ProductUtils.normalizePrice(raw.price),
+                    normalizedMaterial = normalizeMaterial(raw.material, raw.name),
+                    qualityScore = calculateQualityScore(raw),
+                    lastUpdated = System.currentTimeMillis(),
+                    mainImageUrl = finalImageUrl
+                )
+            }
+        }.awaitAll()
         
-        val highQuality = processed.filter { it.qualityScore >= 50 }
-        android.util.Log.d("ProductRepo", "Saving ${highQuality.size} qualified products to DB")
+        val qualified = processed.filter { it.qualityScore >= 30 && it.price > 0 }
+        android.util.Log.d("ProductRepo", "Saving ${qualified.size} qualified products to DB")
         
-        if (highQuality.isNotEmpty()) {
-            productDao.insertProducts(highQuality)
+        if (qualified.isNotEmpty()) {
+            productDao.insertProducts(qualified)
         }
     }
 
@@ -76,7 +77,6 @@ class ProductRepository(
     }
 
     init {
-        
         variationsRef.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val variations = mutableListOf<Variation>()
@@ -96,7 +96,6 @@ class ProductRepository(
             }
         })
 
-        
         productsRef.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val onlineProducts = mutableListOf<Product>()
@@ -117,38 +116,72 @@ class ProductRepository(
 
         repositoryScope.launch {
             seedCuratedCatalog()
+            fixMisCategorizedProducts()
+            fixRealisticPrices()
+            fixImages()
         }
     }
 
-    
+    private suspend fun fixImages() = withContext(Dispatchers.IO) {
+        val all = productDao.getAllProductsSync()
+        all.forEach { product ->
+            if (!product.mainImageUrl.contains("cloudinary.com") && product.mainImageUrl.startsWith("http")) {
+                val newUrl = com.rayes.ray.utils.CloudinaryHelper.uploadFromUrl(product.mainImageUrl)
+                if (newUrl != null && newUrl != product.mainImageUrl) {
+                    productDao.updateImageUrl(product.id, newUrl)
+                    android.util.Log.d("ProductRepo", "Migrated image for ${product.name} to Cloudinary")
+                }
+            }
+        }
+    }
+
+    private suspend fun fixRealisticPrices() = withContext(Dispatchers.IO) {
+        val all = productDao.getAllProductsSync()
+        all.forEach { product ->
+            if (product.price % 1000 == 990.0 || product.price == 84990.0) {
+                val basePrice = product.price / 1.3 
+                val newPrice = com.rayes.ray.utils.ProductUtils.normalizePrice(basePrice)
+                productDao.updatePrice(product.id, newPrice)
+            }
+        }
+    }
+
+    private suspend fun fixMisCategorizedProducts() = withContext(Dispatchers.IO) {
+        val all = productDao.getAllProductsSync()
+        all.forEach { product ->
+            val correctCategory = com.rayes.ray.utils.ProductUtils.detectCategory(product.name)
+            if (correctCategory != product.category) {
+                productDao.updateCategory(product.id, correctCategory)
+                android.util.Log.d("ProductRepo", "Fixed category for ${product.name}: ${product.category} -> $correctCategory")
+            }
+        }
+    }
+
     suspend fun searchOnline(query: String): Boolean = withContext(Dispatchers.IO) {
         if (query.isBlank()) return@withContext false
 
-        
         val localResults = productDao.searchProductsList(query)
         val areResultsFresh = localResults.all { it.lastUpdated > 0L &&
             (System.currentTimeMillis() - it.lastUpdated) < STALE_THRESHOLD_MS }
 
-        
-        if (localResults.size >= 10 && areResultsFresh) {
-            return@withContext false
+        if (localResults.size >= 15 && areResultsFresh) {
+            return@withContext true
         }
 
-        
         try {
             val onlineResults = ProductApiService.searchProductsOnline(query)
             if (onlineResults.isNotEmpty()) {
                 processAndSave(onlineResults)
+                true
+            } else {
+                false
             }
-            return@withContext true
         } catch (e: Exception) {
-            e.printStackTrace()
-            
-            return@withContext false
+            android.util.Log.e("ProductRepo", "Search online failed: ${e.localizedMessage}")
+            false
         }
     }
 
-    
     suspend fun syncProducts() {
         val cachedCount = productDao.getProductCount()
         if (cachedCount < MIN_CACHED_PRODUCTS) {
@@ -158,11 +191,22 @@ class ProductRepository(
         }
     }
 
-    
-    private suspend fun seedCuratedCatalog() {
+    private suspend fun seedCuratedCatalog() = withContext(Dispatchers.IO) {
+        val cachedCount = productDao.getProductCount()
+        if (cachedCount > 0) return@withContext
+
         val seedProducts = SeedData.getProducts(context)
         if (seedProducts.isNotEmpty()) {
-            productDao.insertProducts(seedProducts)
+            android.util.Log.d("ProductRepo", "Seeding initial catalog to Cloudinary...")
+            val migratedSeeds = seedProducts.map { product ->
+                async {
+                    val cloudinaryUrl = com.rayes.ray.utils.CloudinaryHelper.uploadFromUrl(product.mainImageUrl)
+                    product.copy(mainImageUrl = cloudinaryUrl ?: product.mainImageUrl)
+                }
+            }.awaitAll()
+            
+            productDao.insertProducts(migratedSeeds)
+            android.util.Log.d("ProductRepo", "Initial seeding complete.")
         }
     }
 
@@ -194,17 +238,11 @@ class ProductRepository(
     }
 
     fun searchProducts(query: String): Flow<List<Product>> {
-        return productDao.searchProductsFts(query)
+        return productDao.searchProducts(query)
     }
 
     suspend fun searchProductsSync(query: String): List<Product> = withContext(Dispatchers.IO) {
-        val keywords = query.lowercase().split("\\s+".toRegex()).filter { it.isNotBlank() }
-        if (keywords.isEmpty()) return@withContext emptyList()
-
-        productDao.getAllProductsSync().filter { product ->
-            val searchField = (product.name + " " + product.category + " " + product.description + " " + product.material).lowercase()
-            keywords.all { searchField.contains(it) }
-        }
+        productDao.searchProductsList(query)
     }
 
     suspend fun getProductById(productId: String): Product? {

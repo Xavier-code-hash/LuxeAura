@@ -18,10 +18,22 @@ interface ProductDao {
     @Query("SELECT * FROM products")
     fun getAllProductsSync(): List<Product>
 
-    @Query("SELECT * FROM products WHERE name LIKE '%' || :query || '%' OR category LIKE '%' || :query || '%' OR description LIKE '%' || :query || '%' OR material LIKE '%' || :query || '%'")
+    @Query("""
+        SELECT * FROM products 
+        WHERE LOWER(name) LIKE '%' || LOWER(:query) || '%' 
+        OR LOWER(category) LIKE '%' || LOWER(:query) || '%' 
+        OR LOWER(description) LIKE '%' || LOWER(:query) || '%' 
+        OR LOWER(material) LIKE '%' || LOWER(:query) || '%'
+    """)
     fun searchProducts(query: String): Flow<List<Product>>
 
-    @Query("SELECT * FROM products WHERE name LIKE '%' || :query || '%' OR category LIKE '%' || :query || '%' OR description LIKE '%' || :query || '%' OR material LIKE '%' || :query || '%'")
+    @Query("""
+        SELECT * FROM products 
+        WHERE LOWER(name) LIKE '%' || LOWER(:query) || '%' 
+        OR LOWER(category) LIKE '%' || LOWER(:query) || '%' 
+        OR LOWER(description) LIKE '%' || LOWER(:query) || '%' 
+        OR LOWER(material) LIKE '%' || LOWER(:query) || '%'
+    """)
     fun searchProductsList(query: String): List<Product>
 
     @Query("SELECT * FROM products WHERE category = :category ORDER BY price ASC")
@@ -69,4 +81,13 @@ interface ProductDao {
     
     @Query("UPDATE products SET normalizedMaterial = :material WHERE id = :productId")
     suspend fun updateNormalizedMaterial(productId: String, material: String)
+
+    @Query("UPDATE products SET category = :category WHERE id = :productId")
+    suspend fun updateCategory(productId: String, category: String)
+
+    @Query("UPDATE products SET price = :price WHERE id = :productId")
+    suspend fun updatePrice(productId: String, price: Double)
+
+    @Query("UPDATE products SET mainImageUrl = :imageUrl WHERE id = :productId")
+    suspend fun updateImageUrl(productId: String, imageUrl: String)
 }

@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class PaymentViewModel(application: Application) : AndroidViewModel(application) {
-    private val dao = AppDatabase.getDatabase(application).paymentMethodDao()
+    private val database = AppDatabase.getDatabase(application)
+    private val dao = database.paymentMethodDao()
+    private val orderDao = database.orderDao()
     private val auth = FirebaseAuth.getInstance()
     private val rtd = FirebaseDatabase.getInstance().getReference()
     
@@ -104,6 +106,15 @@ class PaymentViewModel(application: Application) : AndroidViewModel(application)
         
         rtd.child("orders").child(orderId).setValue(order)
         rtd.child("users").child(uid).child("orders").child(orderId).setValue(true)
+        
+        viewModelScope.launch {
+            try {
+                orderDao.insertOrder(order)
+                android.util.Log.d("PaymentViewModel", "Order saved locally: $orderId")
+            } catch (e: Exception) {
+                android.util.Log.e("PaymentViewModel", "Failed to save order locally: ${e.message}")
+            }
+        }
         
         AnalyticsHelper.logPurchase(orderId, amount)
     }

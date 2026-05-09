@@ -36,35 +36,46 @@ fun PaymentMethodsScreen(navController: NavHostController, viewModel: PaymentVie
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("PAYMENT METHODS", fontWeight = FontWeight.Bold, letterSpacing = 2.sp) },
+                title = { Text("PAYMENT METHODS", style = Typography.labelMedium, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, color = LuxeText) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Back", tint = LuxeText)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = AuraBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = LuxeBackground)
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = AuraTeal,
-                contentColor = Color.White
+                containerColor = LuxeAccent,
+                contentColor = Color.Black,
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Method")
             }
         },
-        containerColor = AuraBackground
+        containerColor = LuxeBackground
     ) { padding ->
         if (methods.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("No payment methods saved", color = TextSecondary)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("No payment methods saved", color = LuxeSecondaryText, style = Typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Button(
+                        onClick = { showAddDialog = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = LuxeAccent),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text("ADD PAYMENT METHOD", color = Color.Black, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 items(methods) { method ->
                     PaymentMethodItem(
@@ -90,37 +101,39 @@ fun PaymentMethodsScreen(navController: NavHostController, viewModel: PaymentVie
 
 @Composable
 fun PaymentMethodItem(method: PaymentMethod, onDelete: () -> Unit, onSetDefault: () -> Unit) {
-    Card(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = RoundedCornerShape(8.dp),
+        color = LuxeSurface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (method.isDefault) LuxeAccent else LuxeDivider)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = if (method.type == PaymentType.MPESA) Icons.Default.PhoneAndroid else Icons.Default.Payment,
                 contentDescription = null,
-                tint = AuraTeal,
-                modifier = Modifier.size(32.dp)
+                tint = LuxeAccent,
+                modifier = Modifier.size(28.dp)
             )
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(20.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(method.label, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = AuraDark)
-                Text(method.detail, color = TextSecondary, fontSize = 14.sp)
+                Text(method.label.uppercase(), style = Typography.labelMedium, color = LuxeText)
+                Text(method.detail, style = Typography.bodySmall, color = LuxeSecondaryText)
                 if (method.isDefault) {
-                    Text("Default", color = AuraTeal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("DEFAULT", style = Typography.labelSmall, color = LuxeAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
+            
             if (!method.isDefault) {
                 IconButton(onClick = onSetDefault) {
-                    Icon(Icons.Default.CheckCircle, contentDescription = "Set Default", tint = TextHint)
+                    Icon(Icons.Default.CheckCircle, contentDescription = "Set Default", tint = LuxePlaceholderText, modifier = Modifier.size(20.dp))
                 }
             }
+            
             IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red.copy(alpha = 0.6f))
+                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -134,27 +147,35 @@ fun AddPaymentDialog(onDismiss: () -> Unit, onConfirm: (PaymentType, String, Str
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Payment Method") },
+        title = { Text("ADD PAYMENT METHOD", style = Typography.labelMedium, color = LuxeText) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = type == PaymentType.MPESA, onClick = { type = PaymentType.MPESA })
-                    Text("M-Pesa")
-                    Spacer(modifier = Modifier.width(16.dp))
-                    RadioButton(selected = type == PaymentType.CARD, onClick = { type = PaymentType.CARD })
-                    Text("Card")
+                    RadioButton(
+                        selected = type == PaymentType.MPESA, 
+                        onClick = { type = PaymentType.MPESA },
+                        colors = RadioButtonDefaults.colors(selectedColor = LuxeAccent, unselectedColor = LuxeSecondaryText)
+                    )
+                    Text("M-Pesa", color = LuxeText, style = Typography.bodyMedium)
+                    Spacer(modifier = Modifier.width(24.dp))
+                    RadioButton(
+                        selected = type == PaymentType.CARD, 
+                        onClick = { type = PaymentType.CARD },
+                        colors = RadioButtonDefaults.colors(selectedColor = LuxeAccent, unselectedColor = LuxeSecondaryText)
+                    )
+                    Text("Card", color = LuxeText, style = Typography.bodyMedium)
                 }
-                OutlinedTextField(
+                
+                SettingsTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text("Label (e.g. My Phone)") },
-                    modifier = Modifier.fillMaxWidth()
+                    label = "Label (e.g. My Phone)"
                 )
-                OutlinedTextField(
+                
+                SettingsTextField(
                     value = detail,
                     onValueChange = { detail = it },
-                    label = { Text(if (type == PaymentType.MPESA) "Phone Number" else "Card Number") },
-                    modifier = Modifier.fillMaxWidth()
+                    label = if (type == PaymentType.MPESA) "Phone Number" else "Card Number"
                 )
             }
         },
@@ -163,11 +184,14 @@ fun AddPaymentDialog(onDismiss: () -> Unit, onConfirm: (PaymentType, String, Str
                 onClick = { if (label.isNotBlank() && detail.isNotBlank()) onConfirm(type, label, detail) },
                 enabled = label.isNotBlank() && detail.isNotBlank()
             ) {
-                Text("SAVE", color = AuraTeal)
+                Text("SAVE", color = LuxeAccent, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("CANCEL") }
-        }
+            TextButton(onClick = onDismiss) {
+                Text("CANCEL", color = LuxeSecondaryText)
+            }
+        },
+        containerColor = LuxeSurface
     )
 }

@@ -12,6 +12,12 @@ interface OrderDao {
     @Query("SELECT * FROM orders ORDER BY timestamp DESC")
     fun getAllOrders(): Flow<List<Order>>
 
+    @Query("SELECT * FROM orders WHERE userId = :userId ORDER BY timestamp DESC")
+    fun getOrdersByUser(userId: String): Flow<List<Order>>
+
+    @Query("SELECT * FROM orders WHERE orderId = :orderId")
+    suspend fun getOrderById(orderId: String): Order?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrder(order: Order)
 

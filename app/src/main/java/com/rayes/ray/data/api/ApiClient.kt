@@ -21,8 +21,9 @@ object ApiClient {
     
     val scrapingClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(90, TimeUnit.SECONDS)
+            .readTimeout(90, TimeUnit.SECONDS)
+            .writeTimeout(90, TimeUnit.SECONDS)
             .addInterceptor(basicLoggingInterceptor)
             .build()
     }
@@ -33,7 +34,9 @@ object ApiClient {
             .baseUrl(BuildConfig.AMAZON_BASE_URL)
             .client(
                 OkHttpClient.Builder()
-                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .connectTimeout(90, TimeUnit.SECONDS)
+                    .readTimeout(90, TimeUnit.SECONDS)
+                    .writeTimeout(90, TimeUnit.SECONDS)
                     .addInterceptor(bodyLoggingInterceptor)
                     .build()
             )
@@ -47,7 +50,9 @@ object ApiClient {
             .baseUrl(BuildConfig.MPESA_BASE_URL)
             .client(
                 OkHttpClient.Builder()
-                    .connectTimeout(15, TimeUnit.SECONDS)
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .readTimeout(30, TimeUnit.SECONDS)
+                    .writeTimeout(30, TimeUnit.SECONDS)
                     .addInterceptor(bodyLoggingInterceptor)
                     .build()
             )

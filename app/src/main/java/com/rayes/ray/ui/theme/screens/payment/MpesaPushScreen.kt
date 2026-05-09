@@ -35,8 +35,8 @@ fun MpesaPushScreen(
     val status by viewModel.paymentStatus.collectAsState()
     val cartItems by cartViewModel.cartItems.collectAsState()
 
-    LaunchedEffect(phoneNumber, amount) {
-        if (phoneNumber.isNotEmpty() && amount > 0) {
+    LaunchedEffect(cartItems) {
+        if (cartItems.isNotEmpty() && phoneNumber.isNotEmpty() && amount > 0 && status is PaymentViewModel.PaymentStatus.Idle) {
             viewModel.triggerMpesaPush(phoneNumber, amount, cartItems)
         }
     }

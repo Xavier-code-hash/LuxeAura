@@ -120,8 +120,20 @@ fun AppNavigation(
         
         
         composable(Routes_FAQ) { SupportScreen(navController) }
-        composable(Routes_Terms) { AboutScreen(navController) }
-        composable(Routes_Privacy) { AboutScreen(navController) }
+        composable(Routes_Terms) { 
+            AboutScreen(
+                navController = navController, 
+                title = "TERMS OF SERVICE",
+                content = "By using Luxe Aura, you agree to our terms. We provide a platform for fashion discovery and purchase. All transactions are final once confirmed. We respect your intellectual property and expect the same. Users are responsible for maintaining account security."
+            ) 
+        }
+        composable(Routes_Privacy) { 
+            AboutScreen(
+                navController = navController, 
+                title = "PRIVACY POLICY",
+                content = "Your privacy is important to us. Luxe Aura collects data to improve your shopping experience, including style preferences and contact information. We use Firebase for secure authentication and do not sell your personal data to third parties."
+            ) 
+        }
         composable(Routes_Help) { SupportScreen(navController) }
         composable(Routes_Feedback) { SupportScreen(navController) }
         composable(Routes_Notifications) { SettingsScreen(navController) }

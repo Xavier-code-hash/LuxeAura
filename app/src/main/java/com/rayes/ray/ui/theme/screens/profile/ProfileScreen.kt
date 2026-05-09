@@ -25,6 +25,13 @@ import androidx.navigation.NavHostController
 import com.rayes.ray.data.AuthViewModel
 import com.rayes.ray.navigation.*
 import com.rayes.ray.ui.theme.*
+import com.rayes.ray.utils.CloudinaryHelper
+import coil.compose.AsyncImage
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.layout.ContentScale
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,12 +40,31 @@ fun ProfileScreen(
     authViewModel: AuthViewModel = viewModel()
 ) {
     val user by authViewModel.userData.collectAsState()
+    val context = LocalContext.current
+    var isUploading by remember { mutableStateOf(false) }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: android.net.Uri? ->
+        uri?.let {
+            isUploading = true
+            CloudinaryHelper.uploadImage(it) { url ->
+                isUploading = false
+                if (url != null) {
+                    authViewModel.updateProfileImage(url)
+                    Toast.makeText(context, "Profile picture updated", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Upload failed. Check Cloudinary preset 'ml_default'", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text("ACCOUNT", style = Typography.labelMedium, letterSpacing = 2.sp, color = LuxePrimaryText) },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = LuxeBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = LuxeBackground)
             )
         },
         bottomBar = {
@@ -72,18 +98,46 @@ fun ProfileScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         modifier = Modifier
-                            .size(100.dp)
+                            .size(110.dp)
                             .clip(CircleShape)
                             .background(LuxeCardBackground)
+                            .clickable { launcher.launch("image/*") }
                             .padding(2.dp)
                             .background(LuxeBackground, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = user?.fullName?.take(1)?.uppercase() ?: "G",
-                            style = Typography.displaySmall,
-                            color = LuxePrimaryCTA
-                        )
+                        if (user?.profileImageUrl?.isNotEmpty() == true) {
+                            AsyncImage(
+                                model = user?.profileImageUrl,
+                                contentDescription = "Profile Picture",
+                                modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Text(
+                                text = user?.fullName?.take(1)?.uppercase() ?: "G",
+                                style = Typography.displaySmall,
+                                color = LuxePrimaryCTA
+                            )
+                        }
+                        
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = if (isUploading) 0.6f else 0.1f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isUploading) {
+                                CircularProgressIndicator(color = LuxeAccent, modifier = Modifier.size(24.dp))
+                            } else {
+                                Icon(
+                                    Icons.Default.PhotoCamera,
+                                    contentDescription = null,
+                                    tint = Color.White.copy(alpha = 0.7f),
+                                    modifier = Modifier.size(20.dp).align(Alignment.BottomCenter).padding(bottom = 8.dp)
+                                )
+                            }
+                        }
                     }
                     Spacer(modifier = Modifier.height(20.dp))
                     Text(
@@ -100,7 +154,6 @@ fun ProfileScreen(
                 }
             }
 
-            
             ProfileSectionHeader("MY STYLE")
             ProfileOptionItem(icon = Icons.Default.AutoAwesome, title = "Style Quiz Results", onClick = { navController.navigate(Routes_StyleQuiz) })
             ProfileOptionItem(icon = Icons.Default.FavoriteBorder, title = "Wishlist", onClick = { navController.navigate(Routes_Wishlist) })
@@ -119,7 +172,6 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            
             Box(
                 modifier = Modifier
                     .padding(horizontal = 24.dp)

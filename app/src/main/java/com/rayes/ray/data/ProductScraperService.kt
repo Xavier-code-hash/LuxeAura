@@ -23,45 +23,40 @@ object ProductScraperService {
         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1"
     )
 
-    
     suspend fun scrapeProducts(query: String): List<Product> = withContext(Dispatchers.IO) {
         val results = mutableListOf<Product>()
-
-
-        val productCentricQuery = "$query still life"
-
-        android.util.Log.d("Scraper", "Searching for: $productCentricQuery")
         
-
-        val amz = scrapeAmazon(productCentricQuery)
-        android.util.Log.d("Scraper", "Amazon found ${amz.size} items")
+        val cleanQuery = query.replace("still life", "").trim()
+        
+        android.util.Log.d("Scraper", "Searching for: $cleanQuery")
+        
+        val amz = scrapeAmazon(cleanQuery)
         results.addAll(amz)
-
-
-        if (results.size < 5) {
-            delay((500..1500).random().toLong())
-            val mkt = scrapeGlobalMarketplace(productCentricQuery)
-            android.util.Log.d("Scraper", "Marketplace found ${mkt.size} items")
+        
+        if (results.size < 10) {
+            val mkt = scrapeGlobalMarketplace(cleanQuery)
             results.addAll(mkt)
         }
         
-        val distinctResults = results.filter { !it.name.lowercase().contains("model") }
-            .distinctBy { it.name }
+        val distinctResults = results
+            .filter { it.price > 0 } 
+            .distinctBy { it.name.lowercase() }
             .shuffled()
             
-        android.util.Log.d("Scraper", "Total unique items after filtering: ${distinctResults.size}")
+        android.util.Log.d("Scraper", "Successfully scraped ${distinctResults.size} unique items for: $cleanQuery")
         return@withContext distinctResults
     }
 
     private suspend fun scrapeAmazon(query: String): List<Product> {
         val results = mutableListOf<Product>()
         try {
-            
             val focusedQuery = when {
                 query.lowercase().contains("women") -> query
                 query.lowercase().contains("jewelry") -> "women's jewelry $query"
+                query.lowercase().contains("perfume") || query.lowercase().contains("fragrance") -> "women's $query"
                 else -> "women's $query fashion"
             }
+            
             val url = "$AMAZON_SEARCH_URL${URLEncoder.encode(focusedQuery, "UTF-8")}"
             
             val request = Request.Builder()
@@ -73,8 +68,9 @@ object ProductScraperService {
 
             val response = ApiClient.scrapingClient.newCall(request).execute()
             val html = response.body?.string() ?: ""
+            
             if (html.contains("robot-check") || html.contains("captcha")) {
-                android.util.Log.e("Scraper", "Amazon blocked with Captcha")
+                android.util.Log.e("Scraper", "Amazon blocked search for: $query")
                 return emptyList()
             }
 
@@ -86,14 +82,24 @@ object ProductScraperService {
                     val asin = item.attr("data-asin")
                     if (asin.isEmpty()) continue
 
-                    val name = item.select("h2 a span, .a-size-base-plus").firstOrNull()?.text()?.trim() ?: ""
+                    val name = item.select("h2 a span, .a-size-base-plus, .a-size-medium").firstOrNull()?.text()?.trim() ?: ""
                     if (name.isBlank() || ProductUtils.isLikelyMale(name)) continue
 
-                    val priceWhole = item.select(".a-price-whole").firstOrNull()?.text()?.replace(".", "")?.replace(",", "")
-                    var usdPrice = priceWhole?.toDoubleOrNull() ?: 0.0
+                    var usdPrice = 0.0
+                    
+                    val priceElement = item.select(".a-price").firstOrNull()
+                    if (priceElement != null) {
+                        val whole = priceElement.select(".a-price-whole").text().replace(".", "").replace(",", "").trim()
+                        val fraction = priceElement.select(".a-price-fraction").text().trim()
+                        usdPrice = (whole + "." + fraction).toDoubleOrNull() ?: 0.0
+                    }
+                    
                     if (usdPrice == 0.0) {
                         usdPrice = item.select(".a-offscreen").firstOrNull()?.text()?.replace("$", "")?.replace(",", "")?.toDoubleOrNull() ?: 0.0
                     }
+                    
+                    if (usdPrice == 0.0) continue
+
                     val category = ProductUtils.detectCategory(name)
                     val finalPrice = ProductUtils.calculateKenyanPrice(usdPrice, category)
 
@@ -104,67 +110,72 @@ object ProductScraperService {
                         Product(
                             id = "amz_$asin",
                             name = name,
-                            category = ProductUtils.detectCategory(name),
+                            category = category,
                             price = finalPrice,
                             material = "Imported",
-                            description = "Amazon Fashion: $name",
+                            description = "Collection: $query. $name", 
                             mainImageUrl = imageUrl,
                             rating = (4.0 + Math.random()),
                             reviewCount = (50..1200).random(),
                             lastUpdated = System.currentTimeMillis()
                         )
                     )
-                } catch (e: Exception) {}
+                } catch (e: Exception) { }
             }
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+            android.util.Log.e("Scraper", "Amazon Scrape Error: ${e.localizedMessage}")
+        }
         return results
     }
 
     private suspend fun scrapeGlobalMarketplace(query: String): List<Product> {
         val results = mutableListOf<Product>()
         try {
-            val focusedQuery = "women's boutique fashion $query"
+            val focusedQuery = if (query.lowercase().contains("perfume")) "luxury $query for women" else "women's boutique luxury $query"
             val url = "$MARKETPLACE_SEARCH_URL${URLEncoder.encode(focusedQuery, "UTF-8")}"
             
             val request = Request.Builder()
                 .url(url)
                 .header("User-Agent", USER_AGENTS.random())
-                .header("Referer", "https://www.google.com/")
                 .build()
 
             val response = ApiClient.scrapingClient.newCall(request).execute()
             val doc = Jsoup.parse(response.body?.string() ?: "")
             
-            val items = doc.select(".sh-dgr__content, .sh-dlr__content")
+            val items = doc.select(".sh-dgr__content, .sh-dlr__content, .Ar_Z0c, .i0X6df")
             for (item in items) {
                 try {
-                    val name = item.select("h3, h2").text().trim()
+                    val name = item.select("h3, h2, .translate-content, .tAxDx").text().trim()
                     if (name.isBlank() || ProductUtils.isLikelyMale(name)) continue
 
-                    val priceStr = item.select(".a8Pemb, .OFFNJ").text().replace("$", "").replace(",", "").trim()
+                    val priceStr = item.select(".a8Pemb, .OFFNJ, .a96Mpf").text().replace("$", "").replace(",", "").trim()
                     val usdPrice = priceStr.split(" ").firstOrNull()?.toDoubleOrNull() ?: 0.0
+                    
+                    if (usdPrice == 0.0) continue
+
                     val category = ProductUtils.detectCategory(name)
                     val finalPrice = ProductUtils.calculateKenyanPrice(usdPrice, category)
 
                     val imageUrl = item.select("img").attr("src").ifBlank { item.select("img").attr("data-src") }
+                    if (imageUrl.isBlank()) continue
 
                     results.add(
                         Product(
                             id = "mkt_${name.hashCode()}",
                             name = name,
-                            category = ProductUtils.detectCategory(name),
+                            category = category,
                             price = finalPrice,
                             material = "Designer",
-                            description = "Boutique Selection: $name",
+                            description = "Curated luxury selection for $query.",
                             mainImageUrl = imageUrl,
                             rating = (4.5 + Math.random() * 0.5),
                             reviewCount = (10..400).random(),
                             lastUpdated = System.currentTimeMillis()
                         )
                     )
-                } catch (e: Exception) {}
+                } catch (e: Exception) { }
             }
-        } catch (e: Exception) {}
+        } catch (e: Exception) { }
         return results
     }
 }

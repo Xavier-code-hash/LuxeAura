@@ -1,28 +1,333 @@
 package com.rayes.ray.data
 
 import android.content.Context
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import com.rayes.ray.models.Product
-
 
 object SeedData {
 
     fun getProducts(context: Context): List<Product> {
-        return try {
-            val jsonString = context.assets.open("seed_products.json").bufferedReader().use { it.readText() }
-            val type = object : TypeToken<List<Product>>() {}.type
-            val products: List<Product> = Gson().fromJson(jsonString, type)
-            val now = System.currentTimeMillis()
-            products.map { 
-                it.copy(
-                    price = com.rayes.ray.utils.ProductUtils.normalizePrice(it.price),
-                    lastUpdated = now
-                ) 
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            emptyList()
-        }
+        val now = System.currentTimeMillis()
+        return listOf(
+            Product(
+                id = "lamode_sweatshirt_01",
+                name = "Women's Lamode Sport Loose Fit Zip Sweatshirt",
+                category = "Tops",
+                price = 3200.0,
+                material = "Cotton Blend",
+                description = "Premium loose fit zip sweatshirt from the Lamode Sport collection. Features a sleek black design with vibrant zip accents.",
+                mainImageUrl = "https://images.clothes.com/b0/12345/1.jpg",
+                rating = 4.6,
+                reviewCount = 85,
+                qualityScore = 98,
+                normalizedMaterial = "COTTON",
+                isVerified = true,
+                sourceUrl = "https://lamode.com/sport/sweatshirt",
+                lastUpdated = now
+            ),
+            Product(
+                id = "lamode_tennis_02",
+                name = "Women's Lamode Tennis Sleeveless",
+                category = "Tops",
+                price = 2500.0,
+                material = "Technical Fabric",
+                description = "High-performance sleeveless top for tennis and active wear. Breathable and stylish.",
+                mainImageUrl = "https://images.clothes.com/b0/12346/1.jpg",
+                rating = 4.9,
+                reviewCount = 120,
+                qualityScore = 95,
+                normalizedMaterial = "OTHER",
+                isVerified = true,
+                sourceUrl = "https://lamode.com/tennis/sleeveless",
+                lastUpdated = now
+            ),
+            Product(
+                id = "lamode_slimfit_03",
+                name = "Women's Lamode Slim fit Stretch Cott",
+                category = "Tops",
+                price = 2800.0,
+                material = "Stretch Cotton",
+                description = "Elegant slim fit top with stretch cotton for maximum comfort and style.",
+                mainImageUrl = "https://images.clothes.com/b0/12347/1.jpg",
+                rating = 4.6,
+                reviewCount = 65,
+                qualityScore = 94,
+                normalizedMaterial = "COTTON",
+                isVerified = true,
+                sourceUrl = "https://lamode.com/slimfit/stretch",
+                lastUpdated = now
+            ),
+            Product(
+                id = "mejuri_hoops_01",
+                name = "Croissant Dôme Hoops",
+                category = "Jewelry",
+                price = 12500.0,
+                material = "18k Gold Vermeil",
+                description = "Inspired by our favorite French pastry. Handcrafted in 18k gold vermeil, these bold hoops add effortless volume to your stack.",
+                mainImageUrl = "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800",
+                rating = 4.9,
+                reviewCount = 1240,
+                qualityScore = 98,
+                normalizedMaterial = "GOLD",
+                isVerified = true,
+                sourceUrl = "https://mejuri.com/shop/products/croissant-hoops",
+                lastUpdated = now
+            ),
+            Product(
+                id = "mejuri_necklace_02",
+                name = "Diamond Letter Necklace",
+                category = "Jewelry",
+                price = 45500.0,
+                material = "14k Solid Gold & Diamonds",
+                description = "A personal classic. Handcrafted in 14k solid gold with responsibly sourced diamonds. Designed to be worn every day, forever.",
+                mainImageUrl = "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800",
+                rating = 4.8,
+                reviewCount = 850,
+                qualityScore = 95,
+                normalizedMaterial = "GOLD",
+                isVerified = true,
+                sourceUrl = "https://mejuri.com/shop/products/diamond-letter-necklace-a",
+                lastUpdated = now
+            ),
+            Product(
+                id = "mappin_ring_03",
+                name = "Eternity Diamond Band",
+                category = "Jewelry",
+                price = 82000.0,
+                material = "Platinum & Diamonds",
+                description = "A timeless symbol of devotion. This ring features a continuous row of brilliant-cut diamonds set in polished platinum.",
+                mainImageUrl = "https://images.unsplash.com/photo-1605100804763-247f67b3f816?w=800",
+                rating = 5.0,
+                reviewCount = 42,
+                qualityScore = 99,
+                normalizedMaterial = "SILVER",
+                isVerified = true,
+                sourceUrl = "https://www.mappinandwebb.com/Jewellery/Rings/Eternity-Rings",
+                lastUpdated = now
+            ),
+            Product(
+                id = "netaporter_dress_04",
+                name = "Silk Satin Maxi Dress",
+                category = "Dresses",
+                price = 8500.0,
+                material = "100% Mulberry Silk",
+                description = "Crafted from fluid silk-satin, this maxi dress drapes elegantly. Featuring a bias-cut silhouette and delicate spaghetti straps.",
+                mainImageUrl = "https://cache.net-a-porter.com/content/images/products/16475972833037248/16475972833037248_in_pp.jpg",
+                rating = 4.7,
+                reviewCount = 115,
+                qualityScore = 94,
+                normalizedMaterial = "SILK",
+                isVerified = true,
+                sourceUrl = "https://www.net-a-porter.com/en-ke/shop/clothing/dresses",
+                lastUpdated = now
+            ),
+            Product(
+                id = "tiffany_bracelet_05",
+                name = "Tiffany T1 Narrow Bangle",
+                category = "Jewelry",
+                price = 115000.0,
+                material = "18k Rose Gold",
+                description = "Tiffany T1 designs represent individual strength and perpetual power. This narrow bangle features the iconic 'T' motif in 18k rose gold.",
+                mainImageUrl = "https://images.unsplash.com/photo-1573408339371-229279549926?w=800",
+                rating = 4.9,
+                reviewCount = 310,
+                qualityScore = 97,
+                normalizedMaterial = "GOLD",
+                isVerified = true,
+                sourceUrl = "https://www.tiffany.com/jewelry/bracelets/tiffany-t1-narrow-hinged-bangle-67781031/",
+                lastUpdated = now
+            ),
+            Product(
+                id = "farfetch_bag_06",
+                name = "Mini Chyc Leather Bag",
+                category = "Bags",
+                price = 12500.0,
+                material = "Calf Leather",
+                description = "Minimalist top-handle bag in smooth calf leather. Features a structured silhouette and discreet gold-tone hardware.",
+                mainImageUrl = "https://cdn-images.farfetch-contents.com/19/91/36/57/19913657_44743243_1000.jpg",
+                rating = 4.6,
+                reviewCount = 89,
+                qualityScore = 92,
+                normalizedMaterial = "LEATHER",
+                isVerified = true,
+                sourceUrl = "https://www.farfetch.com/shopping/women/bags-purses-1/items.aspx",
+                lastUpdated = now
+            ),
+            Product(
+                id = "mejuri_earrings_07",
+                name = "Organic Pearl Hoops",
+                category = "Jewelry",
+                price = 18500.0,
+                material = "14k Gold & Freshwater Pearls",
+                description = "A modern take on a classic. Naturally unique freshwater pearls suspended from 14k solid gold hoops.",
+                mainImageUrl = "https://images.unsplash.com/photo-1635767798638-3e25273a8236?w=800",
+                rating = 4.8,
+                reviewCount = 560,
+                qualityScore = 96,
+                normalizedMaterial = "GOLD",
+                isVerified = true,
+                sourceUrl = "https://mejuri.com/shop/products/organic-pearl-hoops",
+                lastUpdated = now
+            ),
+            Product(
+                id = "netaporter_blazer_08",
+                name = "Tailored Wool Blazer",
+                category = "Clothing",
+                price = 7500.0,
+                material = "100% Virgin Wool",
+                description = "A foundation piece for any wardrobe. This single-breasted blazer is tailored for a sharp, slightly oversized silhouette.",
+                mainImageUrl = "https://cache.net-a-porter.com/content/images/products/16475972833037241/16475972833037241_in_pp.jpg",
+                rating = 4.7,
+                reviewCount = 74,
+                qualityScore = 93,
+                normalizedMaterial = "OTHER",
+                isVerified = true,
+                sourceUrl = "https://www.net-a-porter.com/en-ke/shop/clothing/jackets",
+                lastUpdated = now
+            ),
+            Product(
+                id = "tiffany_earrings_09",
+                name = "Tiffany Knot Earrings",
+                category = "Jewelry",
+                price = 14500.0,
+                material = "18k Yellow Gold",
+                description = "Symbolizing the power of connections. The Tiffany Knot collection features intertwined ends that represent the bond between people.",
+                mainImageUrl = "https://media.tiffany.com/is/image/Tiffany/EcomBrowseM/tiffany-knot-earrings-68887640_1029272_ED.jpg",
+                rating = 4.9,
+                reviewCount = 128,
+                qualityScore = 97,
+                normalizedMaterial = "GOLD",
+                isVerified = true,
+                sourceUrl = "https://www.tiffany.com/jewelry/earrings/tiffany-knot-earrings-68887640/",
+                lastUpdated = now
+            ),
+            Product(
+                id = "farfetch_shoes_10",
+                name = "Leather Slingback Pumps",
+                category = "Shoes",
+                price = 6800.0,
+                material = "Nappa Leather",
+                description = "Elegant slingback silhouette with a manageable 85mm stiletto heel. Hand-crafted in Italy from ultra-soft nappa leather.",
+                mainImageUrl = "https://cdn-images.farfetch-contents.com/19/91/36/51/19913651_44743241_1000.jpg",
+                rating = 4.5,
+                reviewCount = 210,
+                qualityScore = 91,
+                normalizedMaterial = "LEATHER",
+                isVerified = true,
+                sourceUrl = "https://www.farfetch.com/shopping/women/shoes-1/items.aspx",
+                lastUpdated = now
+            ),
+            Product(
+                id = "prada_sunglasses_11",
+                name = "Prada Symbole Sunglasses",
+                category = "Accessories",
+                price = 12500.0,
+                material = "Acetate",
+                description = "Geometric acetate sunglasses from the Prada Symbole collection. Features the iconic Prada lettering logo.",
+                mainImageUrl = "https://images.clothes.com/b0/12348/1.jpg",
+                rating = 4.8,
+                reviewCount = 150,
+                qualityScore = 96,
+                normalizedMaterial = "OTHER",
+                isVerified = true,
+                sourceUrl = "https://www.prada.com/women/accessories/sunglasses.html",
+                lastUpdated = now
+            ),
+            Product(
+                id = "gucci_belt_12",
+                name = "GG Marmont Wide Belt",
+                category = "Accessories",
+                price = 8500.0,
+                material = "Leather",
+                description = "The GG Marmont belt in black leather with a double G buckle. A signature piece that elevates any outfit.",
+                mainImageUrl = "https://images.clothes.com/b0/12349/1.jpg",
+                rating = 4.9,
+                reviewCount = 420,
+                qualityScore = 97,
+                normalizedMaterial = "LEATHER",
+                isVerified = true,
+                sourceUrl = "https://www.gucci.com/women/accessories/belts.html",
+                lastUpdated = now
+            ),
+            Product(
+                id = "burberry_scarf_13",
+                name = "Classic Check Cashmere Scarf",
+                category = "Accessories",
+                price = 9500.0,
+                material = "100% Cashmere",
+                description = "A classic Burberry check scarf in ultra-soft cashmere. Made at a 200-year-old mill in the Scottish countryside.",
+                mainImageUrl = "https://images.clothes.com/b0/12350/1.jpg",
+                rating = 4.9,
+                reviewCount = 890,
+                qualityScore = 98,
+                normalizedMaterial = "OTHER",
+                isVerified = true,
+                sourceUrl = "https://www.burberry.com/women/accessories/scarves.html",
+                lastUpdated = now
+            ),
+            Product(
+                id = "levis_501_14",
+                name = "Levi's 501 Original Jeans",
+                category = "Bottoms",
+                price = 4500.0,
+                material = "100% Cotton",
+                description = "The original blue jean since 1873. Features a straight fit and signature button fly.",
+                mainImageUrl = "https://images.clothes.com/b0/12351/1.jpg",
+                rating = 4.7,
+                reviewCount = 2500,
+                qualityScore = 95,
+                normalizedMaterial = "COTTON",
+                isVerified = true,
+                sourceUrl = "https://www.levi.com/women/clothing/jeans.html",
+                lastUpdated = now
+            ),
+            Product(
+                id = "nike_air_max_15",
+                name = "Nike Air Max 270",
+                category = "Shoes",
+                price = 9800.0,
+                material = "Synthetic",
+                description = "Nike's first lifestyle Air Max brings you style, comfort and big attitude. Features a large Air unit for a soft ride.",
+                mainImageUrl = "https://images.clothes.com/b0/12352/1.jpg",
+                rating = 4.6,
+                reviewCount = 1800,
+                qualityScore = 94,
+                normalizedMaterial = "OTHER",
+                isVerified = true,
+                sourceUrl = "https://www.nike.com/women/shoes.html",
+                lastUpdated = now
+            ),
+            Product(
+                id = "zara_coat_16",
+                name = "Wool Blend Oversized Coat",
+                category = "Outerwear",
+                price = 11500.0,
+                material = "Wool Blend",
+                description = "Long oversized coat made of a wool blend. Features a lapel collar and long sleeves.",
+                mainImageUrl = "https://images.clothes.com/b0/12353/1.jpg",
+                rating = 4.4,
+                reviewCount = 320,
+                qualityScore = 92,
+                normalizedMaterial = "OTHER",
+                isVerified = true,
+                sourceUrl = "https://www.zara.com/women/clothing/coats.html",
+                lastUpdated = now
+            ),
+            Product(
+                id = "hermes_bracelet_17",
+                name = "Clic H Bracelet",
+                category = "Jewelry",
+                price = 125000.0,
+                material = "Enamel & Gold Plated",
+                description = "Narrow bracelet in enamel with gold plated hardware. Features the iconic 'H' clasp.",
+                mainImageUrl = "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800",
+                rating = 4.9,
+                reviewCount = 1100,
+                qualityScore = 97,
+                normalizedMaterial = "GOLD",
+                isVerified = true,
+                sourceUrl = "https://www.hermes.com/jewelry/bracelets.html",
+                lastUpdated = now
+            )
+        )
     }
 }

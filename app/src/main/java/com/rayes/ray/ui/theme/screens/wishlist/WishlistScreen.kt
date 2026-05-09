@@ -139,7 +139,7 @@ fun LuxeWishlistItemCard(
         
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = (item.name ?: "Unknown Product").uppercase(),
+                text = item.name.uppercase(),
                 style = Typography.labelSmall,
                 color = LuxePrimaryText,
                 maxLines = 1

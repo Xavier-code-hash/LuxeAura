@@ -14,19 +14,19 @@ object AnalyticsHelper {
 
     fun logProductView(product: Product) {
         val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_ID, product.id ?: "")
-            putString(FirebaseAnalytics.Param.ITEM_NAME, product.name ?: "Unknown")
-            putString(FirebaseAnalytics.Param.ITEM_CATEGORY, product.category ?: "Uncategorized")
-            putDouble(FirebaseAnalytics.Param.PRICE, product.price ?: 0.0)
+            putString(FirebaseAnalytics.Param.ITEM_ID, product.id)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, product.name)
+            putString(FirebaseAnalytics.Param.ITEM_CATEGORY, product.category)
+            putDouble(FirebaseAnalytics.Param.PRICE, product.price)
         }
         firebaseAnalytics?.logEvent(FirebaseAnalytics.Event.VIEW_ITEM, bundle)
     }
 
     fun logAddToCart(product: Product) {
         val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_ID, product.id ?: "")
-            putString(FirebaseAnalytics.Param.ITEM_NAME, product.name ?: "Unknown")
-            putDouble(FirebaseAnalytics.Param.PRICE, product.price ?: 0.0)
+            putString(FirebaseAnalytics.Param.ITEM_ID, product.id)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, product.name)
+            putDouble(FirebaseAnalytics.Param.PRICE, product.price)
         }
         firebaseAnalytics?.logEvent(FirebaseAnalytics.Event.ADD_TO_CART, bundle)
     }
